@@ -1,0 +1,7 @@
+@keyframes spin{to{transform:rotate(360deg)}}
+.screen-loading{display:flex;min-height:100vh;align-items:center;justify-content:center;gap:12px;color:#647168;font-size:13px}
+.spinner{display:inline-block;width:17px;height:17px;border:2px solid #d6e5da;border-top-color:#23814b;border-radius:50%;animation:spin .7s linear infinite}
+.spinner{border-top-color:#1351aa}
+.spinner{border-color:#e5e5e5;border-top-color:#3985e8}
+.spinner-light{border-color:rgba(255,255,255,.3);border-top-color:#fff}
+.spinner-light{border-color:rgba(255,255,255,.38);border-top-color:#fff}

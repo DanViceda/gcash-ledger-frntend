@@ -1,0 +1,605 @@
+/* =========================================================
+   GCash Ledger — Application Layout
+   Sidebar, navigation, compact topbar and responsive layout
+   ========================================================= */
+
+
+/* ==================== APPLICATION SHELL ==================== */
+
+.app-shell {
+    min-height: 100vh;
+}
+
+
+/* ==================== SIDEBAR ==================== */
+
+.app-shell .sidebar {
+    position: fixed;
+    z-index: 20;
+    inset: 0 auto 0 0;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 250px;
+    padding: 25px 17px 16px;
+
+    overflow-y: auto;
+
+    background: #ffffff;
+    color: var(--text);
+
+    border-right: 1px solid var(--border);
+}
+
+
+/* ==================== BRAND ==================== */
+
+.sidebar .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    flex-shrink: 0;
+
+    padding: 0 8px;
+
+    color: var(--text);
+
+    font-family: var(--font-sans);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.sidebar .brand-logo {
+    display: block;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    filter: none;
+}
+
+
+/* ==================== NAVIGATION GROUPS ==================== */
+
+.sidebar .side-nav,
+.sidebar .side-nav-secondary {
+    display: grid;
+    gap: 6px;
+}
+
+.sidebar .side-nav {
+    margin-top: 38px;
+}
+
+
+/* Navigation section labels */
+
+.sidebar .nav-caption {
+    margin: 0 12px 6px;
+
+    color: #7b8492;
+
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+
+/* ==================== NAVIGATION LINKS ==================== */
+
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 46px;
+    padding: 0 13px;
+
+    border-radius: 9px;
+
+    background: transparent;
+    color: #535f70;
+
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition:
+        background-color 180ms ease,
+        color 180ms ease;
+}
+
+
+/* Navigation icons */
+
+.sidebar .nav-link svg {
+    flex-shrink: 0;
+
+    width: 19px;
+    height: 19px;
+
+    color: inherit;
+
+    transition: color 180ms ease;
+}
+
+
+/* Hover state */
+
+.sidebar .nav-link:hover:not(:disabled) {
+    background: #f2f6fb;
+    color: #35465d;
+}
+
+
+/* Active navigation link */
+
+.sidebar .nav-link.active {
+    background: rgba(19, 81, 170, 0.09);
+    color: var(--accent);
+
+    box-shadow: none;
+}
+
+.sidebar .nav-link.active svg {
+    color: var(--accent);
+}
+
+
+/* Keyboard accessibility */
+
+.sidebar .nav-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+
+/* ==================== SECONDARY NAVIGATION ==================== */
+
+.sidebar .sidebar-bottom {
+    display: grid;
+    gap: 10px;
+
+    margin-top: auto;
+    padding-top: 32px;
+}
+
+
+/* ==================== SIGN OUT ==================== */
+
+.sidebar .signout-link {
+    width: 100%;
+
+    border: none;
+
+    background: transparent;
+
+    font-family: inherit;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.sidebar .signout-link:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+
+/* Legacy sign-out button */
+
+.signout-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    min-height: 34px;
+    padding: 0 9px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: transparent;
+    color: #526176;
+
+    font-size: 11px;
+    font-weight: 650;
+
+    transition:
+        background-color 180ms ease,
+        color 180ms ease;
+}
+
+.signout-button:hover {
+    background: #e9f0fa;
+    color: var(--accent);
+}
+
+
+/* ==================== USER PROFILE ==================== */
+
+.sidebar .profile-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 10px;
+    padding: 16px 5px 2px;
+
+    border-top: 1px solid var(--border);
+}
+
+.sidebar .avatar {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 37px;
+    height: 37px;
+
+    border-radius: 50%;
+
+    background: rgba(19, 81, 170, 0.1);
+    color: var(--accent);
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.sidebar .profile-name {
+    display: grid;
+    gap: 2px;
+
+    flex: 1;
+    min-width: 0;
+}
+
+.sidebar .profile-name strong {
+    overflow: hidden;
+
+    color: var(--text);
+
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar .profile-name small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* ==================== SECURE NOTE ==================== */
+
+.sidebar .secure-note {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin: 0 8px 11px;
+    padding: 11px 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    background: #f8fafc;
+    color: var(--muted);
+
+    font-size: 11px;
+}
+
+
+/* ==================== MAIN AREA ==================== */
+
+.main-area {
+    min-height: 100vh;
+    margin-left: 250px;
+
+    background: var(--bg);
+}
+
+
+/* ==================== COMPACT TOPBAR ==================== */
+
+.welcome-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    min-height: 90px;
+    padding: 0 32px;
+    overflow: hidden;
+    background: var(--accent);
+    color: #ffffff;
+    font-family: var(--font-sans);
+}
+
+.welcome-topbar__shape {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: 2%;
+    width: clamp(240px, 25vw, 340px);
+    height: auto;
+    color: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+    transform: translateY(-42%);
+}
+
+.welcome-topbar__intro,
+.welcome-topbar__greeting,
+.welcome-topbar__time {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+
+.welcome-topbar__intro {
+    display: flex;
+    align-items: center;
+    flex: 1;
+}
+
+.welcome-topbar__greeting h1 {
+    max-width: 100%;
+    margin: 0 0 6px;
+    overflow: hidden;
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.welcome-topbar__greeting p {
+    margin: 0;
+    overflow: hidden;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 12px;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.welcome-topbar__time {
+    display: grid;
+    flex-shrink: 0;
+    gap: 6px;
+    justify-items: end;
+    text-align: right;
+}
+
+.welcome-topbar__clock {
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.welcome-topbar__date {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 12px;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.today-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.online-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: #29965b;
+    box-shadow: 0 0 0 3px #e4f1e7;
+}
+
+
+/* ==================== PAGE CONTENT ==================== */
+
+.page-wrap {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 37px 42px 70px;
+
+    color: #000000;
+}
+
+
+/* ==================== MOBILE CONTROLS ==================== */
+
+.mobile-menu {
+    display: none;
+}
+
+.mobile-scrim {
+    display: none;
+}
+
+
+/* ==================== SMALL DESKTOP ==================== */
+
+@media (max-width: 1150px) {
+
+    .app-shell .sidebar {
+        width: 220px;
+    }
+
+    .main-area {
+        margin-left: 220px;
+    }
+
+    .welcome-topbar {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    .page-wrap {
+        padding: 30px 28px 60px;
+    }
+}
+
+
+/* ==================== TABLET ==================== */
+
+@media (max-width: 850px) {
+
+    .app-shell .sidebar {
+        z-index: 40;
+
+        transform: translateX(-102%);
+        transition: transform 220ms ease;
+
+        box-shadow: none;
+    }
+
+    .app-shell .sidebar.sidebar-open {
+        transform: translateX(0);
+
+        background: #ffffff;
+
+        box-shadow: 10px 0 28px rgba(25, 48, 79, 0.16);
+    }
+
+    .mobile-scrim {
+        position: fixed;
+        z-index: 35;
+        inset: 0;
+
+        display: block;
+
+        border: none;
+
+        background: rgba(0, 0, 0, 0.32);
+    }
+
+    .main-area {
+        margin-left: 0;
+    }
+
+    .mobile-menu {
+        display: grid;
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        margin-left: -8px;
+        color: #ffffff;
+    }
+
+    .page-wrap {
+        padding: 28px 24px 56px;
+    }
+}
+
+
+/* ==================== DESKTOP CONTROLS ==================== */
+
+@media (min-width: 851px) {
+
+    .mobile-menu {
+        display: none !important;
+        visibility: hidden;
+
+        width: 0;
+        height: 0;
+        margin: 0;
+        padding: 0;
+    }
+}
+
+
+/* ==================== MOBILE ==================== */
+
+@media (max-width: 600px) {
+
+    .page-wrap {
+        padding: 22px 14px 44px;
+    }
+
+    .welcome-topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 0;
+        padding: 14px 16px 16px;
+    }
+
+    .welcome-topbar__intro {
+        width: 100%;
+        gap: 10px;
+    }
+
+    .mobile-menu {
+        display: grid;
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        margin-left: -8px;
+        color: #ffffff;
+    }
+
+    .welcome-topbar__greeting h1 {
+        font-size: clamp(17px, 4.7vw, 21px);
+    }
+
+    .welcome-topbar__greeting p {
+        font-size: 11px;
+    }
+
+    .welcome-topbar__time {
+        justify-items: start;
+        gap: 4px;
+        margin-left: 38px;
+        text-align: left;
+    }
+
+    .welcome-topbar__clock {
+        font-size: 19px;
+    }
+
+    .welcome-topbar__date {
+        font-size: 11px;
+        white-space: normal;
+    }
+
+    .welcome-topbar__shape {
+        top: auto;
+        right: -95px;
+        bottom: -230px;
+        width: 270px;
+        transform: none;
+    }
+}
+
+
+/* ==================== REDUCED MOTION ==================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .app-shell .sidebar,
+    .sidebar .nav-link,
+    .sidebar .nav-link svg,
+    .signout-button {
+        transition: none;
+    }
+}

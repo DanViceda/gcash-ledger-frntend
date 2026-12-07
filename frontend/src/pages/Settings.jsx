@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
-import { Check, Eye, EyeOff, LogOut, Moon, ShieldCheck, Sun } from 'lucide-react'
+import { useState } from 'react'
+import { Check, Eye, EyeOff, LogOut, ShieldCheck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { changePassword, errorMessage } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import PageHeading from '../components/ui/PageHeading'
-
+import './Settings.css'
 const passwordFields = [
   { key: 'current', label: 'Current Password', autoComplete: 'current-password' },
   { key: 'next', label: 'New Password', autoComplete: 'new-password' },
@@ -22,12 +22,6 @@ function SettingsPage() {
   const [visible, setVisible] = useState({ current: false, next: false, confirm: false })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [dark, setDark] = useState(() => localStorage.getItem('ledger-theme') === 'dark')
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-    localStorage.setItem('ledger-theme', dark ? 'dark' : 'light')
-  }, [dark])
 
   async function submit(event) {
     event.preventDefault()
@@ -58,7 +52,6 @@ function SettingsPage() {
 
   return <><PageHeading title="Settings" /><div className="settings-grid">
     <section className="panel settings-card"><span className="settings-icon"><ShieldCheck size={20}/></span><h2>{user?.username}</h2><button className="button button-secondary" onClick={handleSignOut}><LogOut size={17}/> Sign out</button></section>
-    <section className="panel settings-card"><h2>Appearance</h2><p className="muted">Choose a theme for this device. Your choice applies across the ledger.</p><button className="button button-secondary theme-toggle" aria-pressed={dark} onClick={() => setDark((value) => !value)}>{dark ? <Sun size={17}/> : <Moon size={17}/>} {dark ? 'Switch to light mode' : 'Switch to dark mode'}</button></section>
     <section className="panel settings-card password-card"><h2>Change password</h2><p className="muted">Changing your password ends this session.</p>{error && <div className="alert alert-error" role="alert">{error}</div>}
       <form onSubmit={submit} className="form-stack password-form">
         {passwordFields.map(({ key, label, autoComplete }) => <label className="field" key={key}>

@@ -1,0 +1,7 @@
+.empty-state{display:grid;justify-items:center;padding:38px 18px;text-align:center}
+.empty-icon{display:grid;width:48px;height:48px;place-items:center;margin-bottom:11px;border-radius:15px;background:#f0f5f0;color:#508161}
+.empty-state h3{margin:0;font-family:var(--font-sans);font-size:14px}
+.empty-state p{max-width:390px;margin:6px 0 15px;color:var(--muted);font-size:11px;line-height:1.6}
+.report-panel .empty-state{padding:38px 10px}
+.empty-state h3{font-family:inherit}
+.empty-icon{background:#eaf1fb;color:#1552a2}

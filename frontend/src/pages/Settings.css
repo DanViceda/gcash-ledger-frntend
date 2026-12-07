@@ -1,0 +1,19 @@
+.settings-grid{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(320px,1.3fr);align-items:start;gap:16px}
+.settings-card{padding:23px}
+.settings-icon{display:grid;width:42px;height:42px;place-items:center;margin-bottom:19px;border-radius:13px;background:#edf5ee;color:#287346}
+.settings-card h2{margin:8px 0 5px;font-family:var(--font-sans);font-size:17px}
+.settings-card p{margin:0 0 19px;font-size:11px;line-height:1.6}
+.password-card .form-stack{margin-top:18px}
+@media(max-width:600px){.settings-grid{grid-template-columns:1fr}.settings-card{padding:18px}}
+.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.settings-card{align-content:start}
+.settings-card.password-card{grid-column:1/-1}
+@media(max-width:600px){.settings-grid{grid-template-columns:1fr}.settings-card.password-card{grid-column:auto}}
+.settings-card.password-card{grid-column:1/-1;max-width:680px;width:100%}
+.password-form{width:100%;max-width:440px;gap:16px}
+.password-requirements{margin-top:-2px;color:var(--muted);font-size:10px;font-weight:400}
+.password-input-wrap{position:relative;display:flex;align-items:center}
+.password-input-wrap input{padding-right:46px}
+.password-visibility{position:absolute;right:5px;display:grid;width:34px;height:34px;place-items:center;border:0;border-radius:8px;background:transparent;color:#758078}
+.password-visibility:hover{background:#f0f4f0;color:#344139}
+@media(max-width:600px){.settings-card.password-card{grid-column:auto}.password-form{max-width:none}.password-form>.button{width:100%}}

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-
+import './ToastContext.css'
 const ToastContext = createContext(null)
 // eslint-disable-next-line react-refresh/only-export-components
 export const useToast = () => useContext(ToastContext)

@@ -1,4 +1,5 @@
 import { money } from '../../utils/format'
+import './BalanceFields.css'
 
 function MoneyInput({ value, onChange, min = '0' }) { return <div className="amount-input"><span>₱</span><input type="number" inputMode="decimal" min={min} step="0.01" required value={value} onChange={(e) => onChange(e.target.value)} placeholder="0.00" /></div> }
 

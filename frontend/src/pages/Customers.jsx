@@ -1,3 +1,4 @@
+//Customers.jsx
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowRight, Plus, Search, Users } from 'lucide-react'
 import { api, errorMessage } from '../services/api'
@@ -9,7 +10,7 @@ import EmptyState from '../components/ui/EmptyState'
 import PageHeading from '../components/ui/PageHeading'
 import Pagination from '../components/ui/Pagination'
 import Skeleton from '../components/ui/Skeleton'
-
+import './Customers.css'
 function CustomersPage() {
   const { notify } = useToast()
   const [search, setSearch] = useState('')

@@ -1,0 +1,33 @@
+.field{display:grid;gap:7px;color:#455149;font-size:11px;font-weight:600}
+.field textarea{min-height:75px;padding:10px 12px;resize:vertical}
+.field input::placeholder,.field textarea::placeholder{color:#a0aaa2}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#75aa84;outline:0;box-shadow:0 0 0 3px rgba(22,131,74,.1)}
+.alert{display:flex;align-items:center;gap:9px;margin:12px 0;padding:11px 13px;border:1px solid;border-radius:10px;font-size:11px;line-height:1.45}
+.alert-error{border-color:#f0d0cc;background:var(--red-bg);color:#9f3026}
+.alert-success{border-color:#d6e9d9;background:#eef7ef;color:#22663b}
+.alert-warning{border-color:#f0dfa9;background:var(--amber-bg);color:#815600}
+.field input::placeholder,.field textarea::placeholder{color:#737373}
+.field{gap:8px;color:#45546a;font-size:12px;font-weight:650}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:#b9c8db}
+.field input:disabled,.field select:disabled,.field textarea:disabled{background:#eef2f6;color:#8994a3}
+.alert-error{border:0;border-radius:0;background:transparent;color:#8b3f36}
+
+.compact-field{min-width:122px;gap:6px;color:#536179;font-size:11px}
+.compact-field input,.compact-field select{min-height:38px;font-size:12px}
+.amount-input{display:flex;min-height:45px;align-items:center;border:1px solid #dfe5df;border-radius:9px;background:#fff}
+.amount-input:focus-within{border-color:#75aa84;box-shadow:0 0 0 3px rgba(22,131,74,.1)}
+.amount-input>span{padding-left:13px;color:#6d7b71;font-size:15px;font-weight:600}
+.amount-input input{min-height:43px;border:0;box-shadow:none!important;font-variant-numeric:tabular-nums;font-size:17px;font-weight:700}
+.amount-input input:focus{outline:0}
+.amount-input{min-height:52px;border-color:#d9e2ee;border-radius:10px;background:#fbfcfe}
+.amount-input:focus-within{border-color:#4b7fc4;box-shadow:0 0 0 3px rgba(19,81,170,.11)}
+.amount-input>span{color:#536781;font-weight:700}
+.amount-input input{font-size:20px;font-weight:650}
+.amount-input input{border:0;background:transparent;box-shadow:none!important}
+.field input,.field select,.field textarea,.search-field input,.add-customer-controls input,.inline-edit input{width:100%;min-width:0;min-height:42px;padding:0 12px;border:1px solid #dfe5df;border-radius:9px;background:#fff;color:var(--text);font-size:12px;transition:border .15s,box-shadow .15s}
+.field input,.field select,.field textarea,.search-field,.compact-field input,.compact-field select{border-color:#d9d9d9;background:#fff;color:#000}
+.field input,.field select,.field textarea,.search-field input,.compact-field input,.compact-field select,.add-customer-controls input,.inline-edit input{min-height:44px;border:1px solid #d9e2ee;border-radius:9px;background:#fbfcfe;color:#1d293b;font-size:13px;transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+.field input::placeholder,.field textarea::placeholder,.search-field input::placeholder{color:#96a2b2}
+.field input:focus,.field select:focus,.field textarea:focus,.search-field:focus-within{border-color:#4b7fc4;outline:0;background:#fff;box-shadow:0 0 0 3px rgba(19,81,170,.11)}
+.form-stack{display:grid;gap:17px}
+.form-stack .button{justify-self:start}

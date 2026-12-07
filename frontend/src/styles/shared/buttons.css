@@ -1,0 +1,45 @@
+.button{display:inline-flex;min-height:42px;align-items:center;justify-content:center;gap:9px;padding:0 15px;border:1px solid transparent;border-radius:10px;font-size:12px;font-weight:700;transition:background .16s,border-color .16s,transform .16s}
+.button:active:not(:disabled){transform:translateY(1px)}
+.button-primary{background:var(--accent);color:#fff;box-shadow:0 2px 4px rgba(13,102,56,.15)}
+.button-primary:hover:not(:disabled){background:var(--accent-dark)}
+.button-secondary{border-color:#dfe5df;background:#fff;color:#354039}
+.button-secondary:hover:not(:disabled){border-color:#bdcabe;background:#f8faf8}
+.button-quiet{background:transparent;color:#4e5b52}
+.button-quiet:hover:not(:disabled){background:#f0f4f0}
+.button-danger{background:var(--red-bg);border-color:#f2c8c3;color:var(--red)}
+.button-danger:hover:not(:disabled){background:#ffe6e3}
+.button-small{min-height:33px;padding:0 11px;font-size:11px}
+.button-wide{width:100%}
+.icon-button{display:grid;width:36px;height:36px;place-items:center;border:0;border-radius:9px;background:transparent;color:#69756d}
+.icon-button:hover:not(:disabled){background:#f0f3f0;color:#243128}
+.text-button{border:0;background:none;color:var(--accent);font-size:12px;font-weight:700}
+.text-button:hover{text-decoration:underline}
+.alert .text-button{margin-left:auto}
+.alert-dismiss{display:grid;margin-left:auto;padding:2px;border:0;background:none;color:inherit}
+.field+.text-button{margin-top:8px;padding:0}
+@media(max-width:600px){.heading-action .button{min-height:36px;padding:0 10px;font-size:10px}}
+.button-primary{background:#1351aa}
+.button-primary:hover:not(:disabled){background:#0f458f}
+.text-button{color:#1351aa}
+.button-primary{background:#3985e8;color:#fff;box-shadow:none}
+.button-primary:hover:not(:disabled){background:#246fc8}
+.button-secondary{border-color:#e5e5e5;color:#000;background:#fff}
+.button-secondary:hover:not(:disabled){border-color:#bdbdbd;background:#f5f5f5}
+.button-quiet,.icon-button{color:#404040}
+.button-quiet:hover:not(:disabled),.icon-button:hover:not(:disabled){background:#f5f5f5;color:#000}
+.text-button{color:#246fc8}
+.button-primary{background:var(--accent);color:#fff}
+.button-primary:hover:not(:disabled){background:var(--accent-dark)}
+.button{min-height:42px;padding:0 16px;border-radius:9px;font-size:12px;font-weight:650;letter-spacing:.05px}
+.button-primary{background:#1351aa;box-shadow:0 4px 10px rgba(19,81,170,.16)}
+.button-primary:hover:not(:disabled){background:#0d438f;box-shadow:0 6px 14px rgba(19,81,170,.2);transform:translateY(-1px)}
+.button-primary:active:not(:disabled){transform:translateY(0);box-shadow:0 2px 5px rgba(19,81,170,.16)}
+.button-secondary{border-color:#d7e0ec;background:#fff;color:#334258}
+.button-secondary:hover:not(:disabled){border-color:#b9cae0;background:#f4f8fe;color:#174d93}
+.button-quiet{border-radius:8px;color:#40536d}
+.button-quiet:hover:not(:disabled){background:#eaf1fb;color:#164f9f}
+.button-danger{border-color:#efd6d3;background:#fff7f6;color:#a3372c}
+.button-danger:hover:not(:disabled){border-color:#e9b8b2;background:#fff0ee}
+.icon-button{border-radius:9px;color:#52647b}
+.icon-button:hover:not(:disabled){background:#e8eff8;color:#174f9d}
+.text-button{color:#1351aa}

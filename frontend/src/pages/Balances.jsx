@@ -1,17 +1,21 @@
+﻿//Balances.jsx
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Activity, ArrowLeftRight, ArrowRight, Banknote, CircleHelp, FileText, Wallet } from 'lucide-react'
+import { RefreshCw, ArrowLeftRight, Banknote, FileText } from 'lucide-react'
 import { api, errorMessage, newIdempotencyKey } from '../services/api'
 import { dateTime, money, pesosToCentavos } from '../utils/format'
 import { useToast } from '../context/ToastContext'
 import EmptyState from '../components/ui/EmptyState'
-import MetricCard from '../components/ui/MetricCard'
 import PageHeading from '../components/ui/PageHeading'
 import Pagination from '../components/ui/Pagination'
 import Skeleton from '../components/ui/Skeleton'
 import Modal from '../components/ui/Modal'
 import { MoneyInput, Variance } from '../components/ui/BalanceFields'
+import './Balances.css'
+const historyTabs = ['Adjustments', 'Additions', 'Transfers', 'Reconciliations']
 
 function BalancesPage() {
+  const [activeTab, setActiveTab] = useState('Adjustments')
+  const [unavailable, setUnavailable] = useState({})
   const { notify } = useToast()
   const [balances, setBalances] = useState(null)
   const [fundings, setFundings] = useState([])
@@ -52,6 +56,13 @@ function BalancesPage() {
         api.get('/balances/transfers', { params: { page: transferPage, size: 8 } }),
         api.get('/balances/reconciliations', { params: { page: reconciliationPage, size: 5 } }),
       ])
+      setUnavailable({
+        balances: balanceResult.status === 'rejected',
+        Adjustments: adjustmentResult.status === 'rejected',
+        Additions: fundingResult.status === 'rejected',
+        Transfers: transferResult.status === 'rejected',
+        Reconciliations: reconciliationResult.status === 'rejected',
+      })
       if (balanceResult.status === 'fulfilled') setBalances(balanceResult.value.data)
       if (fundingResult.status === 'fulfilled') setFundings(fundingResult.value.data.content || [])
       if (adjustmentResult.status === 'fulfilled') setAdjustments(adjustmentResult.value.data.content || [])
@@ -114,30 +125,56 @@ function BalancesPage() {
     finally { setBusy(false) }
   }
 
-  return <><PageHeading title="Balances" action={<button className="button button-secondary" onClick={load}><Activity size={16}/> Refresh</button>} />
+  return <div className="balances-page">
+    <header><PageHeading title="Balances" action={<button className="button button-secondary" onClick={load}><RefreshCw size={16}/> Refresh</button>} />
+      <p>Manage cash, GCash funds, and balance records.</p></header>
     {error && <div className="alert alert-error" role="alert">{error}<button className="text-button" onClick={load}>Retry</button></div>}
-    <section className="balance-grid">
-      {loading ? <><div className="metric-card"><Skeleton className="sk-label"/><Skeleton className="sk-metric"/></div><div className="metric-card"><Skeleton className="sk-label"/><Skeleton className="sk-metric"/></div></> : <>
-        <div className="balance-account"><MetricCard icon={Banknote} label="Cash Balance" amount={money(balances?.cashCentavos)} tone="metric-green"/><button className="button button-primary" onClick={() => openFunding('CASH')}>Adjust Cash</button></div>
-        <div className="balance-account"><MetricCard icon={Wallet} label="GCash Balance" amount={money(balances?.gcashCentavos)} tone="metric-ink"/><button className="button button-primary" onClick={() => openFunding('GCASH')}>Adjust GCash</button></div>
-      </>}
+    <section className="balance-grid" aria-label="Account balances">
+      {['CASH', 'GCASH'].map(account => {
+        const label = account === 'CASH' ? 'Cash' : 'GCash'
+        const value = account === 'CASH' ? balances?.cashCentavos : balances?.gcashCentavos
+        return <article className="balance-account" key={account}>
+          {loading ? <div aria-label="Loading balance"><Skeleton className="sk-label"/><Skeleton className="sk-metric"/></div> :
+            <div><span>{label} balance</span><strong>{value == null || unavailable.balances ? 'Unavailable' : money(value)}</strong></div>}
+          <button className="button button-secondary" disabled={loading || unavailable.balances || value == null} onClick={() => openFunding(account)}>Adjust {label}</button>
+        </article>
+      })}
     </section>
-    <div className="two-column-grid"><section className="panel balance-form-card"><div className="section-header"><div><h2>Balance transfer</h2><p className="muted">Transfers do not have a fee.</p></div><span className="subtle-icon"><ArrowLeftRight size={20}/></span></div><form className="form-stack" onSubmit={createTransfer}><label className="field"><span>Direction</span><select value={direction} onChange={(e) => setDirection(e.target.value)}><option value="CASH_TO_GCASH">Cash to GCash</option><option value="GCASH_TO_CASH">GCash to cash</option></select></label><label className="field"><span>Amount in pesos</span><MoneyInput value={transferAmount} onChange={setTransferAmount}/></label><label className="field"><span>Notes · optional</span><input maxLength="2000" value={notes} onChange={(e) => setNotes(e.target.value)} /></label><button className="button button-primary" disabled={busy || !transferAmount}>Record transfer <ArrowRight size={17}/></button></form></section>
-      <section className="panel balance-form-card"><div className="section-header"><div><h2>Reconcile balances</h2></div><span className="subtle-icon amber"><CircleHelp size={20}/></span></div><form className="form-stack" onSubmit={reconcile}><label className="field"><span>Actual cash in pesos</span><MoneyInput value={actualCash} onChange={setActualCash}/></label><label className="field"><span>Actual GCash in pesos</span><MoneyInput value={actualGcash} onChange={setActualGcash}/></label><label className="field"><span>Notes · optional</span><input maxLength="4000" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Explain any difference" /></label><button className="button button-secondary" disabled={busy || actualCash === '' || actualGcash === ''}>Save reconciliation</button></form><p className="reconcile-note">Reconciliation records a difference; it does not adjust expected balances.</p></section></div>
-    <section className="panel table-panel"><div className="section-header"><h2>Balance additions</h2></div>{loading ? <div className="skeleton-list"><Skeleton/><Skeleton/></div> : fundings.length ? <div className="table-scroll"><table className="data-table"><thead><tr><th>Account</th><th>Amount</th><th>Note</th><th>Added by</th><th>Date</th></tr></thead><tbody>{fundings.map((funding) => <tr key={funding.id}><td>{funding.account === 'CASH' ? 'Cash' : 'GCash'}</td><td className="money-cell">{money(funding.amountCentavos)}</td><td>{funding.notes || '—'}</td><td>{funding.addedBy}</td><td>{dateTime(funding.createdAt)}</td></tr>)}</tbody></table></div> : <EmptyState icon={Banknote} title="No balance additions yet" />}</section>
-    <section className="panel table-panel"><div className="section-header"><div><h2>Balance adjustments</h2><p className="muted">Additions and deductions, newest first</p></div></div>{loading ? <div className="skeleton-list"><Skeleton/><Skeleton/></div> : adjustments.length ? <div className="table-scroll"><table className="data-table"><thead><tr><th>Account</th><th>Action</th><th>Amount</th><th>Reason</th><th>Before</th><th>After</th><th>Recorded by</th><th>Date</th></tr></thead><tbody>{adjustments.map((item) => <tr key={item.id}><td>{item.account === 'CASH' ? 'Cash' : 'GCash'}</td><td><span className={`status-pill ${item.adjustmentType === 'ADD' ? 'status-completed' : 'status-voided'}`}>{item.adjustmentType === 'ADD' ? 'Added' : 'Deducted'}</span></td><td className="money-cell">{money(item.amountCentavos)}</td><td>{item.reason}</td><td className="balance-pair">Cash {money(item.previousCashCentavos)}<br/>GCash {money(item.previousGcashCentavos)}</td><td className="balance-pair">Cash {money(item.resultingCashCentavos)}<br/>GCash {money(item.resultingGcashCentavos)}</td><td>{item.createdBy}</td><td>{dateTime(item.createdAt)}</td></tr>)}</tbody></table></div> : <EmptyState icon={Banknote} title="No balance adjustments yet" />}</section>
-    <section className="panel table-panel"><div className="section-header"><h2>Transfer history</h2></div>{loading ? <div className="skeleton-list"><Skeleton/><Skeleton/></div> : transfers.length ? <><div className="table-scroll"><table className="data-table"><thead><tr><th>Direction</th><th>Amount</th><th>Balances before</th><th>Balances after</th><th>Date</th><th>Reversal</th></tr></thead><tbody>{transfers.map((transfer) => { const reversedBy = transfers.find((entry) => entry.reversalOfId === transfer.id); return <tr key={transfer.id}><td><span className="transfer-direction">{transfer.direction === 'CASH_TO_GCASH' ? 'Cash → GCash' : 'GCash → Cash'}</span><small className="table-subline">#{transfer.id}{transfer.reversalOfId ? ` · reverses #${transfer.reversalOfId}` : ''}</small></td><td className="money-cell">{money(transfer.amountCentavos)}</td><td className="balance-pair">Cash {money(transfer.previousCashCentavos)}<br/>GCash {money(transfer.previousGcashCentavos)}</td><td className="balance-pair">Cash {money(transfer.resultingCashCentavos)}<br/>GCash {money(transfer.resultingGcashCentavos)}</td><td>{dateTime(transfer.createdAt)}</td><td>{transfer.reversalOfId ? <span className="status-pill status-voided">Reversal</span> : reversedBy ? <span className="status-pill status-voided">Reversed #{reversedBy.id}</span> : <button className="button button-quiet button-small" disabled={busy} onClick={() => reverseTransfer(transfer)}>Reverse</button>}</td></tr>})}</tbody></table></div><Pagination page={transferPage} totalPages={transferPages} totalElements={transferCount} onChange={setTransferPage}/></> : <EmptyState icon={ArrowLeftRight} title="No transfers recorded" />}</section>
-    <section className="panel table-panel"><div className="section-header"><h2>Reconciliation history</h2></div>{loading ? <div className="skeleton-list"><Skeleton/><Skeleton/></div> : reconciliations.length ? <><div className="table-scroll"><table className="data-table"><thead><tr><th>Recorded</th><th>Cash variance</th><th>GCash variance</th><th>Notes</th></tr></thead><tbody>{reconciliations.map((record) => <tr key={record.id}><td>{dateTime(record.createdAt)}</td><td><Variance amount={record.cashDifferenceCentavos} status={record.cashVariance}/></td><td><Variance amount={record.gcashDifferenceCentavos} status={record.gcashVariance}/></td><td>{record.notes || '—'}</td></tr>)}</tbody></table></div><Pagination page={reconciliationPage} totalPages={reconciliationPages} totalElements={reconciliationCount} onChange={setReconciliationPage}/></> : <EmptyState icon={FileText} title="No reconciliations yet" />}</section>
+    <div className="two-column-grid"><section className="panel balance-form-card"><div className="section-header"><div><h2>Balance transfer</h2><p className="muted">Transfers do not have a fee.</p></div></div><form className="form-stack" onSubmit={createTransfer}><label className="field"><span>Direction</span><select value={direction} onChange={(e) => setDirection(e.target.value)}><option value="CASH_TO_GCASH">Cash to GCash</option><option value="GCASH_TO_CASH">GCash to cash</option></select></label><label className="field"><span>Amount in pesos</span><MoneyInput value={transferAmount} onChange={setTransferAmount}/></label><label className="field"><span>Notes · optional</span><input maxLength="2000" value={notes} onChange={(e) => setNotes(e.target.value)} /></label><button className="button button-primary" disabled={busy || !transferAmount}>Record transfer</button></form></section>
+      <section className="panel balance-form-card"><div className="section-header"><div><h2>Reconcile balances</h2><p className="reconcile-note">Reconciliation records a difference; it does not adjust expected balances.</p></div></div><form className="form-stack" onSubmit={reconcile}><label className="field"><span>Actual cash in pesos</span><MoneyInput value={actualCash} onChange={setActualCash}/></label><label className="field"><span>Actual GCash in pesos</span><MoneyInput value={actualGcash} onChange={setActualGcash}/></label><label className="field"><span>Notes · optional</span><input maxLength="4000" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Explain any difference" /></label><button className="button button-secondary" disabled={busy || actualCash === '' || actualGcash === ''}>Save reconciliation</button></form></section></div>
+    <section className="balance-history">
+      <h2>Balance history</h2>
+      <div className="history-tabs" role="tablist" aria-label="Balance history">
+        {historyTabs.map((tab, index) => <button key={tab} id={'tab-' + tab} role="tab" aria-selected={activeTab === tab}
+          aria-controls="balance-records" tabIndex={activeTab === tab ? 0 : -1} onClick={() => setActiveTab(tab)}
+          onKeyDown={event => {
+            const next = { ArrowLeft: (index + 3) % 4, ArrowRight: (index + 1) % 4, Home: 0, End: 3 }[event.key]
+            if (next === undefined) return
+            event.preventDefault()
+            setActiveTab(historyTabs[next])
+            event.currentTarget.parentElement.children[next].focus()
+          }}>{tab}</button>)}
+      </div>
+      <div className="balance-records" role="tabpanel" id="balance-records" aria-labelledby={'tab-' + activeTab} tabIndex={0}>
+        {loading ? <div className="skeleton-list" aria-label="Loading history"><Skeleton/><Skeleton/></div> :
+          unavailable[activeTab] ? <p className="history-message">History unavailable. Use Retry to load these records.</p> : <>
+          {activeTab === 'Additions' && (fundings.length ? <div className="table-scroll"><table className="data-table"><thead><tr><th>Account</th><th className="amount-heading">Amount</th><th>Note</th><th>Added by</th><th>Date</th></tr></thead><tbody>{fundings.map((funding) => <tr key={funding.id}><td>{funding.account === 'CASH' ? 'Cash' : 'GCash'}</td><td className="money-cell">{money(funding.amountCentavos)}</td><td className="record-note">{funding.notes || '—'}</td><td>{funding.addedBy}</td><td>{dateTime(funding.createdAt)}</td></tr>)}</tbody></table></div> : <EmptyState icon={Banknote} title="No balance additions yet" />)}
+          {activeTab === 'Adjustments' && (adjustments.length ? <div className="table-scroll"><table className="data-table"><thead><tr><th>Account</th><th>Action</th><th className="amount-heading">Amount</th><th>Reason</th><th>Before</th><th>After</th><th>Recorded by</th><th>Date</th></tr></thead><tbody>{adjustments.map((item) => <tr key={item.id}><td>{item.account === 'CASH' ? 'Cash' : 'GCash'}</td><td><span className={`balance-action ${item.adjustmentType === 'ADD' ? 'added' : 'deducted'}`}>{item.adjustmentType === 'ADD' ? 'Added' : 'Deducted'}</span></td><td className="money-cell">{money(item.amountCentavos)}</td><td className="record-note">{item.reason}</td><td className="balance-pair">Cash {money(item.previousCashCentavos)}<br/>GCash {money(item.previousGcashCentavos)}</td><td className="balance-pair">Cash {money(item.resultingCashCentavos)}<br/>GCash {money(item.resultingGcashCentavos)}</td><td>{item.createdBy}</td><td>{dateTime(item.createdAt)}</td></tr>)}</tbody></table></div> : <EmptyState icon={Banknote} title="No balance adjustments yet" />)}
+          {activeTab === 'Transfers' && (transfers.length ? <><div className="table-scroll"><table className="data-table"><thead><tr><th>Direction</th><th className="amount-heading">Amount</th><th>Balances before</th><th>Balances after</th><th>Date</th><th>Reversal</th></tr></thead><tbody>{transfers.map((transfer) => { const reversedBy = transfers.find((entry) => entry.reversalOfId === transfer.id); return <tr key={transfer.id}><td><span className="transfer-direction">{transfer.direction === 'CASH_TO_GCASH' ? 'Cash → GCash' : 'GCash → Cash'}</span><small className="table-subline">#{transfer.id}{transfer.reversalOfId ? ` · reverses #${transfer.reversalOfId}` : ''}</small></td><td className="money-cell">{money(transfer.amountCentavos)}</td><td className="balance-pair">Cash {money(transfer.previousCashCentavos)}<br/>GCash {money(transfer.previousGcashCentavos)}</td><td className="balance-pair">Cash {money(transfer.resultingCashCentavos)}<br/>GCash {money(transfer.resultingGcashCentavos)}</td><td>{dateTime(transfer.createdAt)}</td><td>{transfer.reversalOfId ? <span className="reversal-label">Reversal</span> : reversedBy ? <span className="reversal-label">Reversed #{reversedBy.id}</span> : <button className="button button-quiet button-small" disabled={busy} onClick={() => reverseTransfer(transfer)}>Reverse</button>}</td></tr>})}</tbody></table></div><Pagination page={transferPage} totalPages={transferPages} totalElements={transferCount} onChange={setTransferPage}/></> : <EmptyState icon={ArrowLeftRight} title="No transfers recorded" />)}
+          {activeTab === 'Reconciliations' && (reconciliations.length ? <><div className="table-scroll"><table className="data-table"><thead><tr><th>Recorded</th><th>Cash variance</th><th>GCash variance</th><th>Notes</th></tr></thead><tbody>{reconciliations.map((record) => <tr key={record.id}><td>{dateTime(record.createdAt)}</td><td><Variance amount={record.cashDifferenceCentavos} status={record.cashVariance}/></td><td><Variance amount={record.gcashDifferenceCentavos} status={record.gcashVariance}/></td><td className="record-note">{record.notes || '—'}</td></tr>)}</tbody></table></div><Pagination page={reconciliationPage} totalPages={reconciliationPages} totalElements={reconciliationCount} onChange={setReconciliationPage}/></> : <EmptyState icon={FileText} title="No reconciliations yet" />)}
+        </>}
+      </div>
+    </section>
     {fundingOpen && <Modal title="Adjust balance" onClose={() => { if (!busy) setFundingOpen(false) }}><form className="form-stack" onSubmit={addFunding}>
       <label className="field"><span>Account</span><select value={fundingAccount} onChange={(event) => { setFundingAccount(event.target.value); adjustmentKey.current = null }}><option value="CASH">Cash</option><option value="GCASH">GCash</option></select></label>
       <label className="field"><span>Adjustment</span><select value={adjustmentType} onChange={(event) => { setAdjustmentType(event.target.value); adjustmentKey.current = null }}><option value="ADD">Add funds</option><option value="DEDUCT">Deduct funds</option></select></label>
       <label className="field"><span>Amount in pesos</span><MoneyInput min="0.01" value={fundingAmount} onChange={(value) => { setFundingAmount(value); adjustmentKey.current = null }}/></label>
       <label className="field"><span>Reason · required</span><input required maxLength="2000" value={fundingNotes} onChange={(event) => { setFundingNotes(event.target.value); adjustmentKey.current = null }} placeholder="Explain why this change is needed" /></label>
-      {balances && fundingAmount && Number.isSafeInteger(pesosToCentavos(fundingAmount)) && pesosToCentavos(fundingAmount) > 0 && <div className="adjustment-preview" data-direction={adjustmentType} aria-live="polite"><strong>Review adjustment</strong><span>Account <b>{fundingAccount === 'CASH' ? 'Cash' : 'GCash'}</b></span><span>Adjustment <b>{adjustmentType === 'ADD' ? 'Add funds' : 'Deduct funds'}</b></span><span>Amount <b>{money(pesosToCentavos(fundingAmount))}</b></span><span>Current balance <b>{money(fundingAccount === 'CASH' ? balances.cashCentavos : balances.gcashCentavos)}</b></span><span>Resulting balance <b>{money(BigInt(fundingAccount === 'CASH' ? balances.cashCentavos : balances.gcashCentavos) + BigInt(pesosToCentavos(fundingAmount)) * (adjustmentType === 'ADD' ? 1n : -1n))}</b></span>{fundingNotes.trim() && <span>Reason <b>{fundingNotes.trim()}</b></span>}</div>}
+      {balances && fundingAmount && Number.isSafeInteger(pesosToCentavos(fundingAmount)) && pesosToCentavos(fundingAmount) > 0 && <div className="adjustment-preview" data-direction={adjustmentType} aria-live="polite"><strong>Review adjustment</strong><span>Account <b>{fundingAccount === 'CASH' ? 'Cash' : 'GCash'}</b></span><span>Adjustment <b>{adjustmentType === 'ADD' ? 'Add funds' : 'Deduct funds'}</b></span><span>Amount <b>{money(pesosToCentavos(fundingAmount))}</b></span><span>Current balance <b>{money(fundingAccount === 'CASH' ? balances.cashCentavos : balances.gcashCentavos)}</b></span><span className="preview-result">Resulting balance <b>{money(BigInt(fundingAccount === 'CASH' ? balances.cashCentavos : balances.gcashCentavos) + BigInt(pesosToCentavos(fundingAmount)) * (adjustmentType === 'ADD' ? 1n : -1n))}</b></span>{fundingNotes.trim() && <span>Reason <b>{fundingNotes.trim()}</b></span>}</div>}
       {error && <div className="alert alert-error" role="alert">{error}</div>}
       <div className="modal-actions"><button type="button" className="button button-secondary" disabled={busy} onClick={() => setFundingOpen(false)}>Cancel</button><button className="button button-primary" disabled={busy || !fundingAmount || !fundingNotes.trim()}>{busy ? <><span className="spinner spinner-light"/> Saving…</> : `Confirm ${adjustmentType === 'ADD' ? 'Add' : 'Deduct'} ${fundingAccount === 'CASH' ? 'Cash' : 'GCash'}`}</button></div>
     </form></Modal>}
-  </>
+  </div>
 }
 
 export default BalancesPage

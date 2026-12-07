@@ -1,0 +1,58 @@
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.58}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(22,131,74,.25);outline-offset:2px}
+::selection{background:#c9e3d2;color:#163b27}
+.muted{color:var(--muted)}
+.nav-caption,.eyebrow{display:block;color:#748078;font-size:10px;font-weight:700;letter-spacing:1.35px}
+.heading-action{flex:0 0 auto}
+.stat-card{display:grid;min-height:116px;align-content:center;gap:4px;padding:19px 22px;border:1px solid var(--border);border-radius:14px;background:#fff}
+.stat-card span{color:var(--muted);font-size:11px;font-weight:600}
+.stat-card strong{font-family:var(--font-sans);font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-0.01em}
+.stat-card small{color:#7a857e;font-size:10px}
+.section-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.section-header h2,.quick-actions h2{margin:0;font-family:var(--font-sans);font-size:16px;letter-spacing:-0.01em}
+.section-header p,.quick-actions .section-header p{margin:4px 0 0;font-size:11px}
+.panel{border:1px solid var(--border);border-radius:var(--radius);background:#fff}
+.recent-panel,.table-panel,.report-panel{margin-top:18px;padding:21px 22px}
+
+.modal-section-title{margin:20px 0 9px;font-family:var(--font-sans);font-size:13px}
+.light-eyebrow{color:#b5d5bd}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:43px}
+@media(max-width:600px){.stat-card{min-height:99px;padding:13px;border-radius:12px}.stat-card strong{font-size:20px}.stat-card span{font-size:10px}.stat-card small{font-size:9px;line-height:1.4}.section-header{align-items:flex-start}.section-header h2,.quick-actions h2{font-size:14px}.recent-panel,.table-panel,.report-panel{margin-top:13px;padding:15px 12px}}
+
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(19,81,170,.25)}
+::selection{background:#eaf1fa;color:#141414}
+.metric-value,.stat-card strong,.receipt-total strong{font-family:inherit;font-variant-numeric:tabular-nums}
+.section-header h2,.quick-actions h2{font-family:inherit;letter-spacing:normal;font-size:16px}
+.settings-card h2,.opening-card h2{font-family:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(57,133,232,.28);outline-offset:2px}
+::selection{background:#dcebfa;color:#000}
+.nav-caption,.eyebrow{color:#404040;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none}
+.page-heading h1,.section-header h2,.quick-actions h2,.settings-card h2,.opening-card h2,.modal-header h2,.empty-state h3{font-family:inherit;letter-spacing:normal;color:#000}
+.muted{color:#404040}
+.metric-card,.stat-card,.panel,.quick-card{border-color:#e5e5e5;background:#fff;box-shadow:none}
+.metric-icon,.quick-icon,.empty-icon,.subtle-icon,.settings-icon,.success-icon{background:#f5f5f5;color:#404040}
+.metric-value,.stat-card strong{font-family:inherit;color:#000;letter-spacing:normal}
+.metric-card small,.stat-card small{color:#737373}
+
+.filters-bar,.form-panel,.balance-form-card,.opening-card,.settings-card,.report-panel,.recent-panel,.table-panel{background:#fff;border-color:#e5e5e5}
+
+button,a,input,select,textarea,.panel,.metric-card,.stat-card,.quick-card{transition-property:color,background-color,border-color,box-shadow,transform;transition-duration:.16s;transition-timing-function:ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(19,81,170,.24);outline-offset:2px}
+.panel,.metric-card,.stat-card{border-color:transparent;border-radius:var(--radius);background:var(--surface-raised);box-shadow:0 2px 9px rgba(28,51,82,.035)}
+.panel:hover{border-color:#e7edf5}
+.recent-panel,.table-panel,.report-panel{padding:22px 24px}
+.section-header h2,.quick-actions h2{color:#202d40;font-size:16px;font-weight:700;letter-spacing:-0.01em}
+.section-header p{color:#778397}
+.muted{color:var(--muted)}
+.form-panel,.balance-form-card,.opening-card,.settings-card{border-color:transparent;background:#fff;box-shadow:0 3px 12px rgba(29,51,82,.045)}
+.stat-card{border-color:transparent;background:#fff}
+.stat-card strong{color:#1d2d46}
+.opening-card h2,.settings-card h2{color:#23344d}
+.settings-icon,.subtle-icon{background:#e8f0fb;color:#1552a2}
+@media(prefers-reduced-motion:reduce){button,a,input,select,textarea,.panel,.metric-card,.stat-card,.quick-card{transition:none!important}}
+@media(max-width:600px){.recent-panel,.table-panel,.report-panel{padding:16px 12px}
+}

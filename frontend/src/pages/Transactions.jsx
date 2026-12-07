@@ -1,3 +1,4 @@
+//Transactions.jsx
 import { useCallback, useEffect, useState } from 'react'
 import { Plus, Search } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -8,7 +9,7 @@ import Pagination from '../components/ui/Pagination'
 import Skeleton from '../components/ui/Skeleton'
 import TransactionDetails from '../components/transactions/TransactionDetails'
 import TransactionTable from '../components/transactions/TransactionTable'
-
+import './Transactions.css'
 function useQueryState(initial = {}) {
   const [state, setState] = useState(initial)
   return [state, (key, value) => setState((current) => ({ ...current, [key]: value }))]
@@ -36,13 +37,13 @@ function TransactionsPage() {
   }, [filters])
   useEffect(() => { void Promise.resolve().then(load) }, [load])
 
-  return <>
-    <PageHeading title="Transaction history" action={<button className="button button-primary" onClick={() => navigate('/transactions/new')}><Plus size={18}/> New transaction</button>} />
-    <div className="filters-bar"><label className="field compact-field transaction-search"><span>Search</span><input value={filters.search} onChange={(e) => { setFilter('search', e.target.value); setFilter('page', 0) }} placeholder="Name, phone, or reference" /></label><label className="field compact-field"><span>Service</span><select value={filters.type} onChange={(e) => { setFilter('type', e.target.value); setFilter('page', 0) }}><option value="">All services</option><option value="CASH_IN">Cash in</option><option value="CASH_OUT">Cash out</option><option value="LOAD">Load</option></select></label><label className="field compact-field"><span>Status</span><select value={filters.status} onChange={(e) => { setFilter('status', e.target.value); setFilter('page', 0) }}><option value="">All statuses</option><option value="COMPLETED">Completed</option><option value="VOIDED">Voided</option></select></label><label className="field compact-field"><span>From</span><input type="date" value={filters.from} onChange={(e) => { setFilter('from', e.target.value); setFilter('page', 0) }} /></label><label className="field compact-field"><span>To</span><input type="date" value={filters.to} onChange={(e) => { setFilter('to', e.target.value); setFilter('page', 0) }} /></label><button className="button button-quiet filter-clear" onClick={() => { setFilter('search', ''); setFilter('type', ''); setFilter('status', ''); setFilter('from', ''); setFilter('to', ''); setFilter('page', 0) }}>Clear filters</button></div>
+  return <div className="transactions-page">
+    <header><PageHeading title="Transactions" action={<button className="button button-primary" onClick={() => navigate('/transactions/new')}><Plus size={18}/> New transaction</button>} /><p>Manage and review your transaction records.</p></header>
+    <div className="filters-bar"><label className="field compact-field transaction-search"><span>Search</span><div className="tx-search-input"><Search size={16}/><input value={filters.search} onChange={(e) => { setFilter('search', e.target.value); setFilter('page', 0) }} placeholder="Name, phone, or reference" /></div></label><label className="field compact-field"><span>Service</span><select aria-label="Service" value={filters.type} onChange={(e) => { setFilter('type', e.target.value); setFilter('page', 0) }}><option value="">All services</option><option value="CASH_IN">Cash in</option><option value="CASH_OUT">Cash out</option><option value="LOAD">Load</option></select></label><label className="field compact-field"><span>Status</span><select aria-label="Status" value={filters.status} onChange={(e) => { setFilter('status', e.target.value); setFilter('page', 0) }}><option value="">All statuses</option><option value="COMPLETED">Completed</option><option value="VOIDED">Voided</option></select></label><label className="field compact-field"><span>From</span><input type="date" value={filters.from} onChange={(e) => { setFilter('from', e.target.value); setFilter('page', 0) }} /></label><label className="field compact-field"><span>To</span><input type="date" value={filters.to} onChange={(e) => { setFilter('to', e.target.value); setFilter('page', 0) }} /></label><button className="button button-quiet filter-clear" onClick={() => { setFilter('search', ''); setFilter('type', ''); setFilter('status', ''); setFilter('from', ''); setFilter('to', ''); setFilter('page', 0) }}>Clear filters</button></div>
     {error && <div className="alert alert-error">{error}<button className="text-button" onClick={load}>Retry</button></div>}
-    <section className="panel table-panel">{loading ? <div className="skeleton-list"><Skeleton/><Skeleton/><Skeleton/><Skeleton/></div> : result.content.length ? <><TransactionTable items={result.content} onSelect={setSelected} /><Pagination page={filters.page} totalPages={result.totalPages} totalElements={result.totalElements} onChange={(page) => setFilter('page', page)} /></> : <EmptyState icon={Search} title="No matching transactions" body="Try a different filter, or create your first transaction." action={<button className="button button-primary" onClick={() => navigate('/transactions/new')}>New transaction</button>} />}</section>
+    <section className="panel table-panel">{loading ? <div className="skeleton-list"><Skeleton/><Skeleton/><Skeleton/><Skeleton/></div> : result.content.length ? <><TransactionTable items={result.content} listing onSelect={setSelected} /><Pagination page={filters.page} totalPages={result.totalPages} totalElements={result.totalElements} onChange={(page) => setFilter('page', page)} /></> : <EmptyState icon={Search} title="No matching transactions" body="Try a different filter, or create your first transaction." action={<button className="button button-primary" onClick={() => navigate('/transactions/new')}>New transaction</button>} />}</section>
     {selected && <TransactionDetails item={selected} onClose={() => setSelected(null)} onChanged={load} />}
-  </>
+  </div>
 }
 
 export default TransactionsPage

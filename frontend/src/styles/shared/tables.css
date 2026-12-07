@@ -1,0 +1,31 @@
+.table-scroll{width:100%;overflow-x:auto}.data-table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}.data-table th{height:39px;border-bottom:1px solid var(--border);color:#7c877f;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}.data-table td{height:55px;border-bottom:1px solid #f0f2f0;color:#465149;font-size:11px}.data-table tr:last-child td{border-bottom:0}.data-table th:first-child,.data-table td:first-child{padding-left:5px}.compact-table td{height:48px}.money-cell{font-variant-numeric:tabular-nums;font-weight:700}.type-pill,.status-pill{display:inline-flex;align-items:center;padding:5px 8px;border-radius:6px;font-size:9px;font-weight:700}.type-cash_in{background:#e8f4eb;color:#227144}.type-cash_out{background:#fff0eb;color:#a64e32}.type-load{background:#edf1fb;color:#4d64a7}.status-completed{background:#e9f4eb;color:#227144}.status-voided{background:#fff0ee;color:#a13a31}@media (max-width:600px){.data-table{min-width:700px}.compact-table{min-width:640px}.data-table{min-width:700px}.compact-table{min-width:640px}}
+.data-table th{font-size:11px;letter-spacing:0;text-transform:none}
+.type-cash_in,.type-cash_out,.type-load{background:#f5f5f5;color:#444343}
+.data-table th{color:#737373;letter-spacing:0;text-transform:none;font-size:11px}
+.data-table td{border-color:#f0f0f0;color:#404040}
+.type-pill{background:#f5f5f5;color:#404040}
+.status-completed{background:#edf7f0;color:#25643a}
+.status-voided{background:#fff1ef;color:#9f2d23}
+.status-pending{background:#fff7e5;color:#805a00}
+.data-table th{background:var(--surface);color:var(--muted);font-weight:700}
+.data-table td{padding-top:14px;padding-bottom:14px}
+.money-cell{font-variant-numeric:tabular-nums;font-weight:650;color:var(--text)!important}
+.data-table{border-collapse:separate;border-spacing:0}
+.data-table th{height:43px;padding:0 12px;border-bottom:1px solid #dce5f0;background:#f2f6fc;color:#53637a;font-size:11px;font-weight:700}
+.data-table th:first-child{padding-left:13px;border-top-left-radius:8px}
+.data-table th:last-child{border-top-right-radius:8px}
+.data-table td{height:57px;padding:9px 12px;border-bottom:1px solid #edf1f6;color:#445168;font-size:12px}
+.data-table td:first-child{padding-left:13px}
+.data-table tbody tr:last-child td{border-bottom:0}
+.data-table tbody tr:nth-child(even) td{background:#fcfdff}
+.data-table tbody tr:hover td{background:#f1f6fd}
+.data-table th:nth-last-child(-n+3),.data-table td.money-cell{text-align:right}
+.money-cell{color:#1c2c43!important;font-weight:700;font-variant-numeric:tabular-nums}
+.type-pill,.status-pill{padding:5px 9px;border-radius:6px;font-size:10px;font-weight:650}
+.type-cash_in{background:#e9f1fd;color:#1954a0}
+.type-cash_out{background:#f0edfb;color:#5e50a2}
+.type-load{background:#eaf4f4;color:#2f7475}
+.status-completed{background:#e8f4ec;color:#287346}
+.status-voided{background:#fff0ed;color:#a24337}
+
+.clickable-row{cursor:pointer}

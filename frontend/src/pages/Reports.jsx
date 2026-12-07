@@ -1,44 +1,93 @@
-import { useCallback, useEffect, useState } from 'react'
-import { ChartNoAxesCombined } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
+import { Printer } from 'lucide-react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { api, errorMessage } from '../services/api'
 import { localDate, money } from '../utils/format'
 import EmptyState from '../components/ui/EmptyState'
 import PageHeading from '../components/ui/PageHeading'
+import Pagination from '../components/ui/Pagination'
 import Skeleton from '../components/ui/Skeleton'
+import TransactionTable from '../components/transactions/TransactionTable'
+import TransactionDetails from '../components/transactions/TransactionDetails'
+import PrintPreview, { DailyTable, ReportDialog } from '../components/reports/PrintPreview'
+import { dayLabel, mismatch, offsetDay, services, summarize, transactionsQuery, types, useReport } from '../components/reports/reportData'
+import './Reports.css'
 
-function ReportsPage() {
-  const today = localDate()
-  const [summary, setSummary] = useState(null)
-  const [report, setReport] = useState(null)
-  const [serviceBreakdown, setServiceBreakdown] = useState([])
+function EarningsChart({ today }) {
   const [from, setFrom] = useState(today.slice(0, 7) + '-01')
   const [to, setTo] = useState(today)
   const [groupBy, setGroupBy] = useState('day')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  const load = useCallback(async () => {
-    setLoading(true); setError('')
-    try {
-      const weekStart = new Date(`${today}T12:00:00+08:00`)
-      weekStart.setDate(weekStart.getDate() - 6)
-      const lastSevenDays = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(weekStart)
-      const [todayResult, earnings, weekly] = await Promise.all([api.get('/reports/today'), api.get('/reports/earnings', { params: { from, to, groupBy } }), api.get('/reports/earnings', { params: { from: lastSevenDays, to: today, groupBy: 'day' } })])
-      setSummary(todayResult.data); setReport(earnings.data); setServiceBreakdown([...(weekly.data.periods || [])].sort((a, b) => b.periodStart.localeCompare(a.periodStart)))
-    } catch (err) { setError(errorMessage(err, 'Could not load reports.')) }
-    finally { setLoading(false) }
-  }, [from, to, groupBy, today, setError, setLoading, setReport, setServiceBreakdown, setSummary])
-  useEffect(() => { void Promise.resolve().then(load) }, [load])
-  const chartData = (report?.periods || []).map((period) => ({ ...period, label: new Intl.DateTimeFormat('en-PH', groupBy === 'day' ? { month: 'short', day: 'numeric', timeZone: 'Asia/Manila' } : groupBy === 'month' ? { month: 'short', year: '2-digit', timeZone: 'Asia/Manila' } : { year: 'numeric', timeZone: 'Asia/Manila' }).format(new Date(`${period.periodStart}T12:00:00+08:00`)) }))
-  return <><PageHeading title="Reports" />
-    {error && <div className="alert alert-error">{error}<button className="text-button" onClick={load}>Retry</button></div>}
-    <section className="stats-grid report-today">{loading ? <><div className="stat-card"><Skeleton className="sk-label"/><Skeleton className="sk-metric"/></div><div className="stat-card"><Skeleton className="sk-label"/><Skeleton className="sk-metric"/></div></> : <><div className="stat-card"><span>Today's earnings</span><strong>{money(summary?.earningsTodayCentavos)}</strong><small>{summary?.businessDate} · Asia/Manila</small></div><div className="stat-card"><span>Completed transactions</span><strong>{summary?.transactionCountToday ?? 0}</strong><small>{money(summary?.transactionVolumeTodayCentavos)} total amount</small></div></>}</section>
-    <section className="panel report-panel"><div className="section-header report-heading"><div><h2>Fee earnings</h2><p className="muted">Voided transactions are excluded.</p></div><div className="report-filters"><label className="field compact-field"><span>Group by</span><select value={groupBy} onChange={(e) => setGroupBy(e.target.value)}><option value="day">Day</option><option value="month">Month</option><option value="year">Year</option></select></label><label className="field compact-field"><span>From</span><input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} /></label><label className="field compact-field"><span>To</span><input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></label></div></div>
-      {loading ? <Skeleton className="chart-skeleton"/> : chartData.length ? <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e5e5"/><XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: '#737373', fontSize: 12 }}/><YAxis tickLine={false} axisLine={false} tick={{ fill: '#737373', fontSize: 12 }} tickFormatter={(value) => `₱${(value / 100).toLocaleString('en-PH')}`} width={66}/><Tooltip formatter={(value) => money(value)} contentStyle={{ border: '1px solid #e5e5e5', borderRadius: 10, fontSize: 13 }}/><Area type="monotone" dataKey="earningsCentavos" name="Earnings" stroke="#1351AA" strokeWidth={2} fill="none" activeDot={{ r: 4 }}/></AreaChart></ResponsiveContainer></div> : <EmptyState icon={ChartNoAxesCombined} title="No earnings in this period" body="Completed service earnings will appear here once recorded." />}
-    </section>
-    <section className="panel table-panel"><div className="section-header"><div><h2>Service breakdown</h2><p className="muted">Last 7 days</p></div></div>{loading ? <div className="skeleton-list"><Skeleton/><Skeleton/><Skeleton/></div> : <div className="table-scroll"><table className="data-table"><thead><tr><th>Period</th><th>Service</th><th>Transactions</th><th>Earnings</th></tr></thead><tbody>{serviceBreakdown.flatMap((period) => period.byType.map((type) => ({ period, type }))).map(({ period, type }, index) => <tr key={`${period.periodStart}-${type.type}-${index}`}><td>{period.periodStart}</td><td><span className={`type-pill type-${type.type.toLowerCase()}`}>{type.type.replace('_', ' ')}</span></td><td>{type.transactionCount}</td><td className="money-cell">{money(type.earningsCentavos)}</td></tr>)}</tbody></table></div>}</section>
-  </>
+  const [attempt, retry] = useState(0)
+  const valid = from && to && from <= to
+  const { data, error } = useReport(valid ? '/reports/earnings' : null, new URLSearchParams({ from, to, groupBy }).toString(), attempt)
+  const rows = data?.periods.map(row => {
+    const fullDate = row.periodStart + ({ day: '', month: '-01', year: '-01-01' }[groupBy])
+    const options = { day: { month: 'short', day: 'numeric' }, month: { month: 'short', year: 'numeric' }, year: { year: 'numeric' } }
+    return { ...row, pesos: Number(row.earningsCentavos) / 100, label: new Intl.DateTimeFormat('en-PH', { ...options[groupBy], timeZone: 'UTC' }).format(new Date(fullDate)) }
+  })
+  return <section className="report-card"><h2>Fee earnings</h2><p>Voided transactions are excluded.</p>
+    <div className="report-filters"><label>Group by<select value={groupBy} onChange={e => setGroupBy(e.target.value)}>{['day','month','year'].map(g => <option key={g} value={g}>{g[0].toUpperCase()+g.slice(1)}</option>)}</select></label>
+    <label>From<input type="date" value={from} max={to} onChange={e => setFrom(e.target.value)}/></label><label>To<input type="date" value={to} min={from} onChange={e => setTo(e.target.value)}/></label></div>
+    {!valid ? <p role="alert">Select a valid date range.</p> : error ? <p role="alert">{error} <button className="text-button" onClick={() => retry(n => n+1)}>Retry</button></p> :
+    !rows ? <Skeleton className="report-plot"/> : !rows.length ? <EmptyState title="No earnings in this period"/> :
+    <div className="report-plot"><ResponsiveContainer width="100%" height="100%"><AreaChart data={rows} margin={{ top: 12, right: 16, bottom: 0, left: 0 }}>
+      <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4"/><XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12}/>
+      <YAxis tickFormatter={n => '₱'+n.toLocaleString('en-PH')} tickLine={false} axisLine={false} width={68} fontSize={12}/>
+      <Tooltip formatter={(_, __, item) => [money(item.payload.earningsCentavos), 'Fee earnings']}/>
+      <Area type="monotone" dataKey="pesos" stroke="var(--accent)" strokeWidth={2} fill="var(--accent)" fillOpacity={0.07} isAnimationActive={false}/>
+    </AreaChart></ResponsiveContainer></div>}</section>
 }
 
-export default ReportsPage
+export default function ReportsPage() {
+  const today = localDate()
+  const [attempt, retry] = useState(0)
+  const summary = useReport('/reports/today', '', attempt)
+  const end = summary.data?.businessDate || today
+  const start = offsetDay(end, -6)
+  const weekly = useReport('/reports/earnings', new URLSearchParams({ from: start, to: end, groupBy: 'day' }).toString(), attempt)
+  const { week, error: invalid } = useMemo(() => {
+    if (!weekly.data) return {}
+    try { return { week: summarize(weekly.data.periods, end) } } catch (err) { return { error: err.message } }
+  }, [weekly.data, end])
+  const [selected, select] = useState(null)
+  const [page, setPage] = useState(0)
+  const [item, setItem] = useState(null)
+  const [printing, setPrinting] = useState(false)
+  const [issues, setIssues] = useState({})
+  const noteMismatch = useCallback(date => setIssues(prev => ({ ...prev, [date]: true })), [])
+  const day = week?.days.find(row => row.date === selected)
+  const daily = useReport(day ? '/transactions' : null, day ? transactionsQuery(day.date, page, 20) : '', attempt)
+  const current = summary.data
+  const conflicts = { ...issues }
+  if (week && current && (week.days[0].count !== current.transactionCountToday || week.days[0].fees !== BigInt(current.earningsTodayCentavos))) conflicts[end] = true
+  const batch = daily.data
+  const badBatch = day && batch && (batch.totalElements !== day.count || batch.content.some(row => row.status !== 'COMPLETED' || localDate(new Date(row.createdAt)) !== day.date))
+  if (badBatch) conflicts[selected] = true
+  const conflict = Object.values(conflicts).some(Boolean)
+  function refresh() { setIssues({}); retry(n => n + 1) }
+  function closeDay() {
+    if (badBatch) setIssues(previous => ({ ...previous, [selected]: true }))
+    select(null); setItem(null)
+  }
+  const error = summary.error || weekly.error || invalid || (conflict && mismatch)
+  return <div className="reports-page"><header><PageHeading title="Reports"/><p>Analyze your transaction performance and service earnings.</p></header>
+    {error && <p role="alert">{error} <button className="text-button" onClick={refresh}>Retry</button></p>}
+    <div className="report-cards">{[['Today’s earnings', current && money(current.earningsTodayCentavos), current && dayLabel(current.businessDate)],
+      ['Completed transactions', current?.transactionCountToday, current && money(current.transactionVolumeTodayCentavos)+' total amount']].map(([label,value,detail]) =>
+      <section className="report-card report-metric" key={label}><span>{label}</span>{current ? <><strong>{value}</strong><small>{detail}</small></> : summary.error ? <p>Unavailable</p> : <Skeleton className="sk-metric"/>}</section>)}</div>
+    <div className="report-middle"><EarningsChart today={today}/><section className="report-card"><h2>Weekly summary</h2><p>{dayLabel(start)} – {dayLabel(end)}</p>
+      {week ? <dl className="report-stats"><dt>Completed transactions</dt><dd>{week.total.count}</dd><dt>Total fee earnings</dt><dd>{money(week.total.fees)}</dd></dl> : weekly.error || invalid ? <p>Unavailable</p> : <Skeleton className="sk-metric"/>}</section></div>
+    <section className="report-card"><header><h2>Daily transactions summary</h2><button className="button button-secondary" disabled={!week} onClick={() => setPrinting(true)}><Printer size={16}/>Print report</button></header>
+      {week ? <div className="report-scroll"><DailyTable week={week} onSelect={d => { setPage(0); select(d.date) }}/></div> : weekly.error || invalid ? <p>Unavailable</p> : <Skeleton className="sk-metric"/>}</section>
+    {printing && week ? <PrintPreview week={week} initialDate={selected} conflict={conflicts} todaySummary={current} onMismatch={noteMismatch} onClose={() => setPrinting(false)}/> :
+      item ? <TransactionDetails item={item} readOnly onBack={() => setItem(null)} onClose={closeDay}/> :
+      day && <ReportDialog drawer title={'Transactions · '+dayLabel(day.date)} onClose={closeDay}><div className="report-drawer-body">
+        <p>{day.count} completed transactions · {money(day.fees)} fee earnings</p>
+        <p>{types.map(type => services[type]+' '+day.counts[type]).join(' · ')}</p>
+        {current && day.date === end && <p>Total amount {money(current.transactionVolumeTodayCentavos)}</p>}
+        <button className="button button-secondary" onClick={() => setPrinting(true)}><Printer size={16}/>Print daily report</button>
+        {(conflicts[selected] || daily.error) && <p role="alert">{daily.error || mismatch} <button className="text-button" onClick={refresh}>Retry</button></p>}
+        {batch ? <>{batch.content.length ? <TransactionTable listing items={batch.content} onSelect={setItem}/> : <EmptyState title="No completed transactions"/>}
+          <Pagination page={page} totalPages={batch.totalPages} totalElements={batch.totalElements} onChange={setPage}/></> : !daily.error && <Skeleton className="sk-metric"/>}
+      </div></ReportDialog>}
+  </div>
+}

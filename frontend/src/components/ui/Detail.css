@@ -1,0 +1,5 @@
+.detail-item{display:grid;gap:5px;min-width:0}
+.detail-item span{color:#879189;font-size:9px}
+.detail-item strong{overflow-wrap:anywhere;color:#354139;font-size:11px}
+.detail-item span{color:#737373}
+.detail-item strong{color:#000}

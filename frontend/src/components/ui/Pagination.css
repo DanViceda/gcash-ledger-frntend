@@ -1,0 +1,6 @@
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 3px 1px;color:var(--muted);font-size:10px}
+.pagination>div{display:flex;align-items:center;gap:10px}
+.page-count{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.pagination{align-items:flex-start;font-size:9px}.pagination>div{gap:6px}.page-count{white-space:nowrap}}
+.pagination{padding-top:16px;color:#6a788c;font-size:11px}
+.page-count{color:#34445c;font-weight:600}

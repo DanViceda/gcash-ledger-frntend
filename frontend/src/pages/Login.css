@@ -1,455 +1,685 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap');
+/* =========================================================
+   GCash Ledger — Login Page  (pages/Login.css)
+   Same design, cleaner layout. Scoped under .gcl-auth.
+   ========================================================= */
 
-/* ============================================================
-   CounterLedger — Login
-   Everything is scoped under .lg-* so it can't fight the
-   old .login-* rules in index.css (you can delete those).
-   ============================================================ */
 
-.lg-screen {
-  --lg-ink: #081f45;
-  --lg-cobalt: #1351aa;
-  --lg-cobalt-hover: #0d438f;
-  --lg-paper: #f4f7fc;
-  --lg-card: #ffffff;
-  --lg-field: #fbfcfe;
-  --lg-line: #d8e1ee;
-  --lg-text: #14202f;
-  --lg-muted: #5d6a7c;
-  --lg-error: #b3261e;
-  --lg-in: #1d7f55;
-  --lg-out: #5a4fa6;
-  --lg-load: #26797a;
+/* ==================== DESIGN TOKENS + PAGE ==================== */
+
+.gcl-auth {
+  --gcl-blue: #1351AA;
+  --gcl-blue-dark: #0e438f;
+  --gcl-link: #1351AA;
+  --gcl-bg: #f7f9fc;
+  --gcl-text: #17253b;
+  --gcl-muted: #637187;
+  --gcl-line: #d6deea;
+  --gcl-field: #ffffff;
+  --gcl-error: #a7352d;
+  --gcl-font: var(--font-sans, 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif);
+
+  /* Sizing knobs (the short-screen queries below only change these) */
+  --gcl-pad: clamp(20px, 3.5vw, 56px);
+  --gcl-control: clamp(48px, 4vw, 54px);
 
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  min-height: 100vh;
-  min-height: 100dvh;
-  background: var(--lg-paper);
-  color: var(--lg-text);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-}
-
-html[data-theme='dark'] .lg-screen {
-  --lg-paper: #0f1722;
-  --lg-card: #172231;
-  --lg-field: #111b28;
-  --lg-line: #33445a;
-  --lg-text: #edf2f8;
-  --lg-muted: #a9b6c7;
-  --lg-error: #ff9c92;
-}
-
-/* ───────────── Hero ───────────── */
-.lg-hero {
-  position: relative;
-  display: flex;
-  min-height: 100vh;
-  min-height: 100dvh;
-  flex-direction: column;
-  gap: 32px;
-  overflow: hidden;
-  padding: 40px clamp(32px, 6vw, 84px);
-  color: #fff;
-  background:
-    radial-gradient(520px 380px at 92% 4%, rgba(86, 144, 232, 0.34), transparent 70%),
-    repeating-linear-gradient(to bottom, transparent 0 39px, rgba(255, 255, 255, 0.055) 39px 40px),
-    linear-gradient(160deg, #0f4189 0%, #0a2c60 58%, #081f45 100%);
-}
-
-/* ledger-book margin line */
-.lg-hero::before {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: clamp(18px, 3vw, 44px);
-  width: 1px;
-  background: rgba(255, 140, 128, 0.3);
-  content: '';
-  pointer-events: none;
-}
-
-.lg-hero > * { position: relative; z-index: 1; }
-
-.lg-brand {
-  display: flex;
+  grid-template-columns: minmax(0, clamp(340px, 36vw, 540px)) minmax(0, 1fr);
+  justify-content: stretch;
+  align-content: center;
   align-items: center;
-  gap: 12px;
-  font-family: 'Bricolage Grotesque', Inter, sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-}
-.lg-brand-light { font-weight: 600; color: #b8d0f2; }
-.lg-brand-mark {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border-radius: 11px;
-  background: #fff;
-  color: var(--lg-cobalt);
-  box-shadow: 0 6px 16px rgba(2, 12, 30, 0.28);
-}
+  column-gap: clamp(32px, 5vw, 96px);
 
-.lg-hero-copy { max-width: 470px; margin-top: auto; }
-.lg-hero-copy h1 {
-  margin: 0;
-  font-family: 'Bricolage Grotesque', Inter, sans-serif;
-  font-size: clamp(36px, 4vw, 58px);
-  font-weight: 700;
-  line-height: 1.03;
-  letter-spacing: -0.03em;
-  color: #fff;
-}
-.lg-hero-copy p {
-  max-width: 380px;
-  margin: 18px 0 0;
-  color: #c7d8ef;
-  font-size: 15px;
-  line-height: 1.7;
-}
-
-.lg-hero-foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #b4c8e4;
-  font-size: 12px;
-}
-
-/* ───────────── Sample receipt (the one memorable thing) ───────────── */
-.lg-receipt {
-  position: relative;
-  width: min(100%, 340px);
-  align-self: flex-end;
-  margin: 4px 6% 14px 0;
-  padding: 18px 20px 20px;
-  border-radius: 8px 8px 0 0;
-  background: #fff;
-  color: #14202f;
-  box-shadow: 0 28px 56px rgba(2, 12, 30, 0.38);
-  transform: rotate(1.6deg);
-  animation: lg-receipt-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
-}
-/* scalloped, torn-paper bottom edge */
-.lg-receipt::after {
-  position: absolute;
-  right: 0;
-  bottom: -9px;
-  left: 0;
-  height: 10px;
-  background: radial-gradient(circle at 7px 0, transparent 5px, #fff 5.5px) 0 0 / 14px 10px repeat-x;
-  content: '';
-}
-
-.lg-receipt-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 12px;
-  border-bottom: 1px dashed #cfd8e5;
-  font-size: 13px;
-}
-.lg-receipt-head strong { font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 15px; }
-.lg-receipt-head span {
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #eef3fb;
-  color: #3c5a86;
-  font-size: 10.5px;
-  font-weight: 650;
-}
-
-.lg-receipt-row,
-.lg-receipt-total {
-  animation: lg-row-in 0.45s ease-out both;
-  animation-delay: calc(0.55s + var(--i, 0) * 0.14s);
-}
-.lg-receipt-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid #eef1f6;
-}
-.lg-dot {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 9px;
-}
-.lg-dot-in { background: #e3f4ec; color: var(--lg-in); }
-.lg-dot-out { background: #eeecfa; color: var(--lg-out); }
-.lg-dot-load { background: #e1f1f1; color: var(--lg-load); }
-.lg-receipt-label { display: grid; flex: 1; gap: 2px; }
-.lg-receipt-label b { font-size: 13px; font-weight: 650; }
-.lg-receipt-label small { color: #7a8697; font-size: 11px; }
-.lg-receipt-amount {
-  font-size: 14px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.lg-receipt-total {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 13px;
-  color: #5d6a7c;
-  font-size: 12px;
-}
-.lg-receipt-status {
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #e3f4ec;
-  color: #1b6c49;
-  font-size: 11px;
-  font-weight: 650;
-}
-
-@keyframes lg-receipt-in {
-  from { opacity: 0; transform: translateY(26px) rotate(3deg); }
-  to { opacity: 1; transform: translateY(0) rotate(1.6deg); }
-}
-@keyframes lg-row-in {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* mobile chips (hidden on desktop) */
-.lg-chips { display: none; margin: 0; padding: 0; list-style: none; }
-
-/* ───────────── Form panel ───────────── */
-.lg-panel {
-  display: grid;
-  min-height: 100vh;
-  min-height: 100dvh;
-  place-items: center;
-  padding: 40px clamp(24px, 5vw, 72px);
-  background: var(--lg-paper);
-}
-.lg-card { width: min(100%, 400px); }
-
-.lg-card h2 {
-  margin: 0 0 8px;
-  color: var(--lg-text);
-  font-family: 'Bricolage Grotesque', Inter, sans-serif;
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-.lg-lead { margin: 0 0 30px; color: var(--lg-muted); font-size: 14px; line-height: 1.6; }
-
-.lg-form { display: grid; gap: 20px; }
-.lg-field { display: grid; gap: 8px; }
-.lg-label { color: var(--lg-text); font-size: 13px; font-weight: 650; }
-
-.lg-input-wrap { position: relative; display: block; }
-.lg-input-icon {
-  position: absolute;
-  top: 50%;
-  left: 15px;
-  color: var(--lg-muted);
-  opacity: 0.85;
-  transform: translateY(-50%);
-  pointer-events: none;
-  transition: color 0.16s ease;
-}
-.lg-input-wrap input {
   width: 100%;
-  min-height: 52px;
-  padding: 0 48px 0 44px;
-  border: 1px solid var(--lg-line);
-  border-radius: 12px;
-  background: var(--lg-field);
-  color: var(--lg-text);
-  font: inherit;
-  font-size: 15px;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
-}
-.lg-input-wrap input:hover { border-color: #aebfd6; }
-.lg-input-wrap input:focus {
-  border-color: var(--lg-cobalt);
-  outline: 0;
-  background: var(--lg-card);
-  box-shadow: 0 0 0 4px rgba(19, 81, 170, 0.14);
-}
-.lg-input-wrap:focus-within .lg-input-icon { color: var(--lg-cobalt); opacity: 1; }
-.lg-input-wrap input[aria-invalid='true'] { border-color: var(--lg-error); }
-.lg-input-wrap input[aria-invalid='true']:focus { box-shadow: 0 0 0 4px rgba(179, 38, 30, 0.14); }
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: var(--gcl-pad);
 
-.lg-toggle {
+  background: var(--gcl-bg);
+  color: var(--gcl-text);
+  font-family: var(--gcl-font);
+  line-height: 1.5;
+}
+
+.gcl-auth,
+.gcl-auth *,
+.gcl-auth *::before,
+.gcl-auth *::after {
+  box-sizing: border-box;
+}
+
+.gcl-auth button {
+  cursor: pointer;
+}
+
+
+/* ==================== LEFT PANEL ==================== */
+
+.gcl-auth__hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-self: stretch;
+  /* hero always matches the form's height */
+
+  width: 100%;
+  min-width: 0;
+  min-height: min(560px, calc(100vh - 2 * var(--gcl-pad)));
+  min-height: min(560px, calc(100dvh - 2 * var(--gcl-pad)));
+  margin: 0;
+  padding: clamp(24px, 2.4vw, 36px);
+
+  border-radius: clamp(18px, 1.6vw, 22px);
+  background: linear-gradient(145deg, #1351AA 0%, #092F69 100%);
+}
+
+.gcl-auth .gcl-auth__promo {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  max-width: none;
+
+  color: #ffffff;
+  font-size: clamp(22px, 1.9vw, 30px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.gcl-auth__shape {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+
+/* ==================== RIGHT PANEL ==================== */
+
+.gcl-auth__main {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.gcl-auth__card {
+  width: 100%;
+  max-width: 440px;
+  min-width: 0;
+}
+
+
+/* ==================== HEADER ==================== */
+
+.gcl-auth__header {
+  margin-bottom: clamp(22px, 2.2vw, 30px);
+  text-align: left;
+}
+
+.gcl-auth__logo {
+  display: block;
+  width: clamp(60px, 5vw, 76px);
+  height: clamp(60px, 5vw, 76px);
+  margin: 0 0 18px;
+  object-fit: contain;
+}
+
+.gcl-auth .gcl-auth__header h1 {
+  margin: 0;
+  color: var(--gcl-text);
+  font-family: inherit;
+  font-size: clamp(30px, 2.6vw, 38px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.gcl-auth .gcl-auth__header p {
+  margin: 8px 0 0;
+  color: var(--gcl-muted);
+  font-size: clamp(15px, 1.15vw, 17px);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+
+/* ==================== FORM ==================== */
+
+.gcl-auth__form {
+  display: grid;
+  gap: 0;
+}
+
+/* Each field keeps a fixed slot for its error, so the form never jumps */
+.gcl-auth__field {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding-bottom: 22px;
+}
+
+.gcl-auth__field label {
+  color: var(--gcl-text);
+  font-size: clamp(14px, 1.05vw, 15px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.gcl-auth .gcl-auth__field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: var(--gcl-control);
+  padding: 0 16px;
+
+  border: 1px solid var(--gcl-line);
+  border-radius: 10px;
+  background: var(--gcl-field);
+  color: var(--gcl-text);
+
+  font: 400 16px/1.4 var(--gcl-font);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.gcl-auth .gcl-auth__field input:hover {
+  border-color: #aebcd0;
+}
+
+.gcl-auth .gcl-auth__field input:focus,
+.gcl-auth .gcl-auth__field input:focus-visible {
+  border-color: var(--gcl-blue);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(19, 81, 170, 0.16);
+}
+
+.gcl-auth .gcl-auth__field input[aria-invalid='true'] {
+  border-color: var(--gcl-error);
+}
+
+.gcl-auth .gcl-auth__field input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px rgba(167, 53, 45, 0.16);
+}
+
+.gcl-auth .gcl-auth__field input::placeholder {
+  color: var(--gcl-muted);
+  opacity: 0.8;
+}
+
+
+/* ==================== PASSWORD ==================== */
+
+.gcl-auth__password {
+  position: relative;
+}
+
+.gcl-auth .gcl-auth__password input {
+  padding-right: 56px;
+}
+
+.gcl-auth .gcl-auth__toggle {
   position: absolute;
   top: 50%;
-  right: 7px;
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--lg-muted);
-  cursor: pointer;
+  right: 6px;
   transform: translateY(-50%);
-  transition: background-color 0.16s ease, color 0.16s ease;
-}
-.lg-toggle:hover { background: rgba(19, 81, 170, 0.09); color: var(--lg-cobalt); }
-.lg-toggle:focus-visible { outline: 3px solid rgba(19, 81, 170, 0.3); outline-offset: 1px; }
 
-.lg-error {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
-  color: var(--lg-error);
-  font-size: 12.5px;
-  font-weight: 600;
-  animation: lg-error-in 0.2s ease-out both;
-}
-.lg-error::before {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: currentColor;
-  content: '';
-}
-.lg-error.is-exiting { animation: lg-error-out 0.18s ease-in both; }
-@keyframes lg-error-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-@keyframes lg-error-out { to { opacity: 0; transform: translateY(-3px); } }
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
 
-.lg-submit {
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gcl-muted);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.gcl-auth .gcl-auth__toggle:hover {
+  background: rgba(19, 81, 170, 0.08);
+  color: var(--gcl-blue);
+}
+
+
+/* ==================== FORGOT PASSWORD / SIGN UP LINKS ==================== */
+
+.gcl-auth .gcl-auth__forgot,
+.gcl-auth .gcl-auth__signup button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--gcl-link);
+  font: inherit;
+  font-weight: 500;
+}
+
+.gcl-auth .gcl-auth__forgot {
+  justify-self: end;
+  margin: -6px 0 14px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+
+/* ==================== BUTTONS ==================== */
+
+.gcl-auth .gcl-auth__submit,
+.gcl-auth .gcl-auth__google {
   display: flex;
-  min-height: 54px;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-top: 4px;
-  padding: 0 8px 0 22px;
-  border: 0;
-  border-radius: 13px;
-  background: var(--lg-cobalt);
-  color: #fff;
-  cursor: pointer;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  box-shadow: 0 10px 22px rgba(19, 81, 170, 0.28);
-  transition: background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
-}
-.lg-submit-arrow {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  margin-left: auto;
-  place-items: center;
+  gap: 12px;
+
+  width: 100%;
+  height: var(--gcl-control);
+  padding: 0 16px;
+
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.16);
-  transition: transform 0.18s ease;
+  font: 600 16px/1.3 var(--gcl-font);
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
-.lg-submit:hover:not(:disabled) {
-  background: var(--lg-cobalt-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 26px rgba(19, 81, 170, 0.32);
+
+.gcl-auth .gcl-auth__submit {
+  border: 1px solid transparent;
+  background: var(--gcl-blue);
+  color: #ffffff;
 }
-.lg-submit:hover:not(:disabled) .lg-submit-arrow { transform: translateX(2px); }
-.lg-submit:active:not(:disabled) { transform: translateY(0); }
-.lg-submit:disabled { cursor: not-allowed; opacity: 0.7; justify-content: center; padding-right: 22px; }
-.lg-submit:focus-visible { outline: 3px solid rgba(19, 81, 170, 0.35); outline-offset: 3px; }
 
-.lg-card-foot { display: none; }
+.gcl-auth .gcl-auth__submit:hover:not(:disabled) {
+  background: var(--gcl-blue-dark);
+}
 
-/* ───────────── Tablet & mobile ───────────── */
-@media (max-width: 860px) {
-  .lg-screen {
-    display: flex;
-    flex-direction: column;
-    background: var(--lg-ink);
+.gcl-auth .gcl-auth__submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.gcl-auth .gcl-auth__google {
+  border: 1px solid var(--gcl-line);
+  background: var(--gcl-field);
+  color: var(--gcl-text);
+  font-weight: 500;
+}
+
+.gcl-auth .gcl-auth__google:disabled,
+.gcl-auth .gcl-auth__forgot:disabled,
+.gcl-auth .gcl-auth__signup button:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+
+/* ==================== DIVIDER + SIGN UP ==================== */
+
+.gcl-auth__divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: clamp(16px, 1.6vw, 22px) 0;
+  color: var(--gcl-muted);
+  font-size: 14px;
+}
+
+.gcl-auth__divider::before,
+.gcl-auth__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--gcl-line);
+}
+
+.gcl-auth .gcl-auth__signup {
+  margin: 20px 0 0;
+  color: var(--gcl-muted);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+
+/* ==================== ACCESSIBILITY + VALIDATION ==================== */
+
+.gcl-auth button:focus-visible {
+  outline: 3px solid rgba(19, 81, 170, 0.35);
+  outline-offset: 3px;
+}
+
+.gcl-auth__error {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: block;
+  color: var(--gcl-error);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  animation: gcl-error-in 0.18s ease-out both;
+}
+
+.gcl-auth__error.is-exiting {
+  animation: gcl-error-out 0.18s ease-in both;
+}
+
+@keyframes gcl-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
 
-  .lg-hero {
-    min-height: 0;
-    gap: 22px;
-    padding: 26px 22px 74px;
+  to {
+    opacity: 1;
+    transform: none;
   }
-  .lg-hero::before { left: 12px; }
-  .lg-hero-copy { margin-top: 6px; }
-  .lg-hero-copy h1 { font-size: clamp(30px, 8.4vw, 40px); }
-  .lg-hero-copy p { margin-top: 12px; font-size: 14px; line-height: 1.6; }
-  .lg-receipt,
-  .lg-hero-foot { display: none; }
+}
 
-  .lg-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+@keyframes gcl-error-out {
+  to {
+    opacity: 0;
+    transform: translateY(-3px);
   }
-  .lg-chips li {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 12px 7px 10px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.09);
-    color: #e3edfb;
-    font-size: 12px;
-    font-weight: 600;
-  }
+}
 
-  /* form sheet slides up over the hero */
-  .lg-panel {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    place-items: start center;
-    margin-top: -34px;
-    padding: 34px 22px calc(36px + env(safe-area-inset-bottom, 0px));
-    border-radius: 28px 28px 0 0;
-    box-shadow: 0 -14px 34px rgba(2, 12, 30, 0.22);
-  }
-  .lg-panel::before {
-    position: absolute;
-    top: 10px;
-    left: 50%;
-    width: 38px;
-    height: 4px;
-    border-radius: 4px;
-    background: var(--lg-line);
-    content: '';
-    transform: translateX(-50%);
-  }
-  .lg-card h2 { font-size: 28px; }
-  .lg-lead { margin-bottom: 24px; }
-  .lg-input-wrap input { font-size: 16px; } /* prevents iOS zoom on focus */
 
-  .lg-card-foot {
-    display: flex;
-    align-items: center;
+/* =========================================================
+   RESPONSIVE
+   Order: large screens -> short laptops -> tablet -> phone -> short phones
+   ========================================================= */
+
+/* Large monitors: scale the layout up a little */
+@media (min-width: 1800px) {
+  .gcl-auth {
+    grid-template-columns: minmax(0, 600px) minmax(0, 760px);
     justify-content: center;
-    gap: 7px;
-    margin: 26px 0 0;
-    color: var(--lg-muted);
-    font-size: 12px;
+  }
+
+  .gcl-auth__card {
+    max-width: 480px;
   }
 }
 
-@media (min-width: 861px) and (max-height: 700px) {
-  .lg-hero { gap: 20px; padding-top: 28px; padding-bottom: 28px; }
-  .lg-receipt { display: none; }
+/* Short laptops (1366x768, 1280x720) and browser zoom */
+@media (min-width: 1101px) and (max-height: 800px) {
+  .gcl-auth {
+    --gcl-pad: clamp(12px, 2vw, 28px);
+    --gcl-control: 46px;
+  }
+
+  .gcl-auth__hero {
+    min-height: 0;
+    padding: clamp(22px, 2.2vw, 30px);
+  }
+
+  .gcl-auth .gcl-auth__promo {
+    font-size: clamp(21px, 1.8vw, 26px);
+  }
+
+  .gcl-auth__header {
+    margin-bottom: 16px;
+  }
+
+  .gcl-auth__logo {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 12px;
+  }
+
+  .gcl-auth .gcl-auth__header h1 {
+    font-size: clamp(28px, 2.4vw, 34px);
+  }
+
+  .gcl-auth .gcl-auth__header p {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .gcl-auth__field {
+    gap: 6px;
+    padding-bottom: 18px;
+  }
+
+  .gcl-auth .gcl-auth__forgot {
+    margin: -4px 0 10px;
+  }
+
+  .gcl-auth__divider {
+    margin: 12px 0;
+  }
+
+  .gcl-auth .gcl-auth__signup {
+    margin-top: 12px;
+  }
 }
+
+/* Tablet and narrow laptop: hero on top, login card slides over it */
+@media (max-width: 1100px) {
+  .gcl-auth {
+    --gcl-pad: clamp(16px, 3.5vw, 32px);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
+    align-items: start;
+    row-gap: 0;
+  }
+
+  .gcl-auth__hero {
+    align-self: auto;
+    width: min(100%, 760px);
+    min-height: clamp(120px, 19vw, 180px);
+    padding: clamp(22px, 4vw, 34px) clamp(22px, 4vw, 34px) calc(clamp(22px, 4vw, 34px) + 28px);
+    border-radius: clamp(18px, 3vw, 24px);
+  }
+
+  .gcl-auth .gcl-auth__promo {
+    max-width: 24ch;
+    font-size: clamp(22px, 3.6vw, 30px);
+  }
+
+  .gcl-auth__promo br {
+    display: none;
+  }
+
+  .gcl-auth__main {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 760px);
+  }
+
+  .gcl-auth__card {
+    width: min(100%, 520px);
+    max-width: 520px;
+    margin: -28px auto 0;
+    padding: clamp(24px, 4vw, 40px);
+    border-radius: 22px;
+    background: var(--gcl-field);
+    box-shadow: 0 12px 32px rgba(9, 47, 105, 0.12);
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .gcl-auth {
+    padding: max(12px, env(safe-area-inset-top)) max(clamp(10px, 3vw, 16px), env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(clamp(10px, 3vw, 16px), env(safe-area-inset-left));
+  }
+
+  .gcl-auth__hero {
+    min-height: clamp(104px, 30vw, 140px);
+    padding: clamp(18px, 5.5vw, 24px) clamp(18px, 5.5vw, 24px) calc(clamp(18px, 5.5vw, 24px) + 24px);
+  }
+
+  .gcl-auth .gcl-auth__promo {
+    max-width: 26ch;
+    font-size: clamp(20px, 5.6vw, 24px);
+    line-height: 1.25;
+  }
+
+  .gcl-auth__card {
+    margin-top: -22px;
+    padding: clamp(20px, 6vw, 28px);
+    border-radius: 20px;
+  }
+
+  .gcl-auth__header {
+    margin-bottom: 20px;
+  }
+
+  .gcl-auth__logo {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 12px;
+  }
+
+  .gcl-auth .gcl-auth__header h1 {
+    font-size: clamp(28px, 8vw, 32px);
+  }
+
+  .gcl-auth .gcl-auth__header p {
+    font-size: 15px;
+  }
+
+  .gcl-auth__field label {
+    font-size: 14px;
+  }
+
+  .gcl-auth .gcl-auth__forgot,
+  .gcl-auth .gcl-auth__signup button {
+    min-height: 44px;
+  }
+
+  .gcl-auth .gcl-auth__forgot {
+    margin: -10px 0 6px;
+  }
+
+  .gcl-auth .gcl-auth__signup {
+    margin-top: 12px;
+  }
+}
+
+/* Short screens in tablet/phone layouts (landscape phones, zoomed laptops) */
+@media (max-width: 1100px) and (max-height: 700px) {
+  .gcl-auth {
+    --gcl-control: 44px;
+  }
+
+  .gcl-auth__hero {
+    min-height: 84px;
+    padding: 14px 22px 34px;
+  }
+
+  .gcl-auth__shape {
+    display: none;
+  }
+
+  .gcl-auth .gcl-auth__promo {
+    font-size: clamp(16px, 2.5vw, 22px);
+  }
+
+  .gcl-auth__card {
+    margin-top: -20px;
+    padding: 18px clamp(20px, 4vw, 30px);
+  }
+
+  .gcl-auth__header {
+    margin-bottom: 12px;
+  }
+
+  .gcl-auth__logo {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 6px;
+  }
+
+  .gcl-auth .gcl-auth__header h1 {
+    font-size: 28px;
+  }
+
+  .gcl-auth .gcl-auth__header p {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  .gcl-auth__field {
+    gap: 5px;
+    padding-bottom: 18px;
+  }
+
+  .gcl-auth__divider {
+    margin: 8px 0;
+  }
+
+  .gcl-auth .gcl-auth__signup {
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 1100px) and (max-height: 560px) {
+  .gcl-auth__hero {
+    min-height: 52px;
+    padding: 10px 16px 28px;
+  }
+
+  .gcl-auth .gcl-auth__promo {
+    font-size: 14px;
+  }
+
+  .gcl-auth__card {
+    margin-top: -18px;
+    padding: 12px 18px;
+  }
+
+  .gcl-auth__header {
+    margin-bottom: 8px;
+  }
+
+  .gcl-auth__logo {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 4px;
+  }
+
+  .gcl-auth .gcl-auth__header h1 {
+    font-size: 24px;
+  }
+
+  .gcl-auth .gcl-auth__header p {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+
+  .gcl-auth__field {
+    gap: 4px;
+    padding-bottom: 16px;
+  }
+
+  .gcl-auth__divider {
+    margin: 6px 0;
+  }
+
+  .gcl-auth .gcl-auth__signup {
+    margin-top: 6px;
+  }
+}
+
+
+/* ==================== REDUCED MOTION ==================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .lg-receipt,
-  .lg-receipt-row,
-  .lg-receipt-total,
-  .lg-error { animation: none !important; }
-  .lg-receipt { transform: rotate(1.6deg); }
-  .lg-submit,
-  .lg-submit-arrow,
-  .lg-input-wrap input,
-  .lg-toggle { transition: none !important; }
+
+  .gcl-auth__error,
+  .gcl-auth__error.is-exiting {
+    animation: none;
+  }
+
+  .gcl-auth .gcl-auth__field input,
+  .gcl-auth .gcl-auth__toggle,
+  .gcl-auth .gcl-auth__submit,
+  .gcl-auth .gcl-auth__google {
+    transition: none;
+  }
 }

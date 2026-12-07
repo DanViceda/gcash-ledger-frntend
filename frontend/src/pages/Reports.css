@@ -1,0 +1,371 @@
+.page-wrap:has(> .reports-page) {
+  padding: clamp(16px, 2vw, 28px);
+}
+
+.reports-page {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.reports-page .page-heading {
+  margin: 0;
+}
+
+.reports-page h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.reports-page h2,.report-dialog h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.reports-page p,.report-dialog p {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.report-cards,.report-middle {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.report-middle {
+  grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr);
+}
+
+.report-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.report-card > header,.report-dialog > header,.report-paper > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.report-metric {
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  min-height: 115px;
+  font-size: 14px;
+}
+
+.report-metric strong {
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.report-metric:first-child strong {
+  color: var(--accent);
+}
+
+.report-metric small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.report-filters,.report-print-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.report-filters label,.report-print-controls label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.report-filters :is(input,select),.report-print-controls select {
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.report-plot {
+  width: 100%;
+  height: 238px;
+}
+
+.report-stats {
+  margin: 20px 0 0;
+}
+
+.report-stats dt {
+  padding: 14px 10px 3px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.report-stats dd {
+  margin: 0;
+  padding: 0 10px 12px;
+  text-align: right;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.report-stats :is(dt,dd):nth-last-child(-n+2) {
+  background: #f0f5fc;
+  color: var(--accent);
+}
+
+.report-scroll {
+  margin-top: 14px;
+  max-height: 420px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.report-table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-table :is(th,td) {
+  height: 48px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.report-table :is(td,th):first-child {
+  text-align: left;
+}
+
+.report-table th {
+  height: 44px;
+  background: #f5f7fa;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.report-scroll thead th {
+  position: sticky;
+  top: 0;
+}
+
+.report-table tfoot :is(td,th) {
+  background: #eef4fb;
+  font-weight: 500;
+}
+
+.report-scroll tfoot :is(td,th) {
+  position: sticky;
+  bottom: 0;
+}
+
+.report-scroll tbody tr {
+  cursor: pointer;
+}
+
+.report-scroll tbody tr:is(:hover,:focus-within) {
+  background: #f5f8fc;
+}
+
+.report-dialog {
+  width: min(800px, 95vw);
+  max-width: 100%;
+  max-height: 90dvh;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  color: var(--text);
+}
+
+.report-dialog::backdrop {
+  background: rgb(22 35 53 / 30%);
+}
+
+.report-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(480px, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.report-drawer[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.report-drawer-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.report-drawer-body .table-scroll {
+  margin-top: 14px;
+}
+
+.report-drawer-body .pagination {
+  flex-wrap: wrap;
+}
+
+.report-dialog .button,.reports-page .button {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.report-paper {
+  padding: 20px 0;
+  overflow-x: auto;
+  color: #263449;
+}
+
+.report-paper > header {
+  justify-content: flex-start;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.report-paper img {
+  width: 36px;
+  height: 36px;
+}
+
+.report-paper h3 {
+  margin: 20px 0 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.report-paper dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px;
+  padding: 12px 0;
+  border-block: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.report-paper dd {
+  margin: 0;
+  text-align: right;
+}
+
+.report-print-copy {
+  display: none;
+}
+
+@media (max-width: 900px) {
+
+  .report-middle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .report-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .report-card {
+    padding: 16px;
+  }
+
+  .report-filters label {
+    flex: 1 1 115px;
+  }
+
+  .report-drawer {
+    width: 100%;
+  }
+
+}
+
+@media print {
+
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  body:has(.report-preview) > :not(.report-print-copy) {
+    display: none !important;
+  }
+
+  body:has(.report-preview) {
+    margin: 0;
+    background: white;
+  }
+
+  .report-preview::backdrop {
+    display: none;
+  }
+
+  .report-print-copy {
+    display: block;
+  }
+
+  .report-print-copy .report-paper {
+    padding: 0;
+    overflow: visible;
+    color: black;
+  }
+
+  .report-print-copy .report-table {
+    font-size: 9pt;
+  }
+
+  .report-print-copy .report-table :is(th,td) {
+    height: auto;
+    padding: 5pt 3pt;
+    border-bottom: 1px solid #aaa;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .report-print-copy thead {
+    display: table-header-group;
+  }
+
+  .report-print-copy tfoot {
+    display: table-row-group;
+  }
+
+  .report-print-copy tr {
+    break-inside: avoid;
+  }
+
+  .report-print-copy h3 {
+    break-after: avoid;
+  }
+
+}
