@@ -311,61 +311,15 @@
 }
 
 @media print {
-
-  @page {
-    size: A4;
-    margin: 14mm;
-  }
-
-  body:has(.report-preview) > :not(.report-print-copy) {
-    display: none !important;
-  }
-
-  body:has(.report-preview) {
-    margin: 0;
-    background: white;
-  }
-
-  .report-preview::backdrop {
-    display: none;
-  }
-
-  .report-print-copy {
-    display: block;
-  }
-
-  .report-print-copy .report-paper {
-    padding: 0;
-    overflow: visible;
-    color: black;
-  }
-
-  .report-print-copy .report-table {
-    font-size: 9pt;
-  }
-
-  .report-print-copy .report-table :is(th,td) {
-    height: auto;
-    padding: 5pt 3pt;
-    border-bottom: 1px solid #aaa;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  .report-print-copy thead {
-    display: table-header-group;
-  }
-
-  .report-print-copy tfoot {
-    display: table-row-group;
-  }
-
-  .report-print-copy tr {
-    break-inside: avoid;
-  }
-
-  .report-print-copy h3 {
-    break-after: avoid;
-  }
-
+  @page { size: A4 landscape; margin: 12mm; }
+  body:has(.reports-print-sheet) * { visibility: hidden !important; }
+  body:has(.reports-print-sheet) .reports-print-sheet, body:has(.reports-print-sheet) .reports-print-sheet * { visibility: visible !important; }
+  body:has(.reports-print-sheet) :is(.reports-overlay, .reports-preview, .reports-print-sheet, .reports-table-scroll, .table-scroll) { position: static !important; display: block !important; overflow: visible !important; max-height: none !important; height: auto !important; width: auto !important; background: white !important; }
+  body:has(.reports-print-sheet) .reports-print-sheet { position: absolute !important; inset: 0 auto auto 0; width: 100% !important; padding: 0; color: #111; }
+  body:has(.reports-print-sheet) .reports-preview-controls, body:has(.reports-print-sheet) .reports-print-sheet button { display: none !important; }
+  .reports-print-sheet table { width: 100%; font-size: 10pt; }
+  .reports-print-sheet thead { display: table-header-group; }
+  .reports-print-sheet tfoot { display: table-row-group; }
+  .reports-print-sheet tr { break-inside: avoid; }
+  .reports-print-sheet :is(th, td) { position: static !important; white-space: normal; color: #111 !important; border-bottom: 1px solid #ccc; }
 }
