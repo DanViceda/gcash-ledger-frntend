@@ -351,3 +351,113 @@
   }
 
 }
+
+/* Balances page visual refinement */
+.balances-page .balance-account {
+  min-height: 108px;
+  padding: 16px 18px;
+  gap: 14px;
+}
+
+.balances-page .balance-account.cash-account { background: #f0f9f4; border-color: #cde6d7; }
+.balances-page .balance-account.gcash-account { background: #edf4fd; border-color: #c9dcf5; }
+.balances-page .balance-icon {
+  display: inline-flex;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+.cash-account > .balance-icon { color: #15803d; background: #ddf3e5; }
+.gcash-account > .balance-icon { color: #1351aa; background: #dce9fc; }
+.balances-page .balance-copy { min-width: 0; flex: 1; }
+.balances-page .balance-copy > span { color: #263449; font-size: 13px; font-weight: 500; }
+.balances-page .balance-copy strong { margin-top: 3px; color: #166534; font-size: clamp(23px, 2vw, 29px); font-weight: 600; line-height: 1.2; }
+.balances-page .gcash-account .balance-copy strong { color: #1351aa; }
+.balances-page .balance-adjust {
+  display: inline-flex;
+  min-height: 38px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+}
+.balances-page .cash-adjust { color: #15803d; }
+.balances-page .gcash-adjust { color: #1351aa; }
+.balances-page .cash-adjust:hover:not(:disabled) { background: #ddf3e5; }
+.balances-page .gcash-adjust:hover:not(:disabled) { background: #dce9fc; }
+
+.balances-page .balance-form-card { gap: 14px; padding: 0; overflow: hidden; }
+.balances-page .balance-form-card .section-header { flex: none; min-height: 66px; padding: 13px 18px; background: #edf3fc; }
+.balances-page .reconcile-panel .section-header { background: #f3effc; }
+.balances-page .operation-heading { display: flex; align-items: center; gap: 11px; }
+.balances-page .operation-icon { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border-radius: 8px; color: #1351aa; background: #dce9fc; }
+.balances-page .reconcile-panel .operation-icon { color: #6d28d9; background: #e9ddfa; }
+.balances-page .section-header h2 { color: #263449; font-size: 16px; font-weight: 600; }
+.balances-page .section-header p { font-size: 12px; }
+.balances-page .reconcile-note { color: #655582 !important; }
+.balances-page .balance-form-card .form-stack { padding: 0 18px 18px; }
+.balances-page .balance-form-card .form-stack > button { justify-self: start; min-height: 40px; display: inline-flex; align-items: center; gap: 8px; }
+.balances-page .reconcile-submit { color: #6d28d9; border: 1px solid #cbb8ef; background: #faf8ff; }
+.balances-page .reconcile-submit:hover:not(:disabled) { background: #f3effc; }
+
+.balances-page .balance-history { overflow: hidden; }
+.balances-page .balance-history > .history-title { display: flex; align-items: center; gap: 9px; padding: 16px 18px 12px; color: #263449; font-weight: 600; }
+.balances-page .history-title svg { color: #1351aa; }
+.balances-page .history-tabs { flex-wrap: wrap; gap: 6px; padding: 0 16px 12px; border-bottom: 1px solid var(--border); }
+.balances-page .history-tabs button { display: inline-flex; min-height: 36px; align-items: center; gap: 7px; padding: 0 11px; border: 0; border-radius: 7px; color: #748092; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.balances-page .history-tabs button:hover:not([aria-selected="true"]) { background: #f2f5f9; color: #263449; }
+.balances-page .history-tabs button[aria-selected="true"] { background: #1351aa; color: #fff; font-weight: 600; }
+.balances-page .balance-records .data-table { border-collapse: separate; border-spacing: 0; }
+.balances-page .balance-records .data-table th { height: 44px; padding: 0 12px; border: 0; background: #23466f; color: #fff; font-size: 12px; font-weight: 500; }
+.balances-page .balance-records .data-table th:first-child { padding-left: 16px; }
+.balances-page .balance-records .data-table td { height: 54px; padding: 9px 12px; border-bottom: 1px solid #edf1f6; color: #445168; font-size: 13px; vertical-align: middle; }
+.balances-page .balance-records .data-table td:first-child { padding-left: 16px; }
+.balances-page .balance-records .data-table tbody tr:nth-child(even):not(:hover) td { background: #fcfdff; }
+.balances-page .balance-records .data-table tbody tr:hover td { background: #f1f6fd; }
+.balances-page .balance-records .data-table :is(.money-cell, .balance-pair), .balances-page .balance-records th.amount-heading { text-align: right; }
+.balances-page .history-account { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; }
+.balances-page .history-account.cash { color: #15803d; }
+.balances-page .history-account.gcash { color: #1351aa; }
+.balances-page .balance-action { display: inline-flex; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+.balances-page .balance-action.added { color: #166534; background: #e9f6ed; }
+.balances-page .balance-action.deducted { color: #b91c1c; background: #fff0ef; }
+.balances-page .balance-snapshot { display: inline-grid; gap: 4px; min-width: 138px; text-align: left; }
+.balances-page .balance-snapshot > span { display: flex; justify-content: space-between; gap: 12px; white-space: nowrap; }
+.balances-page .balance-snapshot small { color: #748092; font-size: 11px; }
+.balances-page .balance-snapshot b { color: #263449; font-weight: 500; }
+.balances-page .balance-date { display: inline-grid; gap: 3px; white-space: nowrap; }
+.balances-page .balance-date small { color: #748092; font-size: 11px; }
+.balances-page .balance-records .table-subline { color: #748092; }
+
+.balances-page .balance-adjustment-form { gap: 14px; }
+.balances-page .adjustment-account-summary { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #dce5f0; border-radius: 9px; background: #f8fafc; }
+.balances-page .adjustment-account-summary .balance-icon { flex-basis: 40px; width: 40px; height: 40px; }
+.balances-page .adjustment-account-summary > span:last-child { display: grid; gap: 3px; }
+.balances-page .adjustment-account-summary small { color: #748092; font-size: 12px; }
+.balances-page .adjustment-account-summary strong { color: #1351aa; font-size: 18px; font-variant-numeric: tabular-nums; }
+.balances-page .cash-adjustment .adjustment-account-summary strong { color: #166534; }
+.balances-page .cash-adjustment .adjustment-account-summary .balance-icon { color: #15803d; background: #ddf3e5; }
+.balances-page .gcash-adjustment .adjustment-account-summary .balance-icon { color: #1351aa; background: #dce9fc; }
+.balances-page .adjustment-preview[data-direction="ADD"] { border-color: #cde6d7; background: #f6fbf7; }
+.balances-page .adjustment-preview[data-direction="DEDUCT"] { border-color: #f1d3d0; background: #fffafa; }
+
+@media (max-width: 800px) {
+  .balances-page .balance-form-card { gap: 12px; }
+}
+
+@media (max-width: 520px) {
+  .balances-page .balance-account { flex-wrap: wrap; }
+  .balances-page .balance-copy { flex-basis: calc(100% - 65px); }
+  .balances-page .balance-adjust { margin-left: auto; }
+  .balances-page .balance-form-card .section-header { padding-inline: 14px; }
+  .balances-page .balance-form-card .form-stack { padding-inline: 14px; padding-bottom: 14px; }
+  .balances-page .history-tabs { flex-wrap: nowrap; }
+}

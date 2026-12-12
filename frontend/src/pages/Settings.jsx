@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Eye, EyeOff, LogOut, ShieldCheck } from 'lucide-react'
+import { Check, Eye, EyeOff, LogOut, LockKeyhole, Info, UserRound } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { changePassword, errorMessage } from '../services/api'
 import { useAuth } from '../context/AuthContext'
@@ -50,20 +50,21 @@ function SettingsPage() {
   const values = { current: currentPassword, next: newPassword, confirm: confirmPassword }
   const setters = { current: setCurrentPassword, next: setNewPassword, confirm: setConfirmPassword }
 
-  return <><PageHeading title="Settings" /><div className="settings-grid">
-    <section className="panel settings-card"><span className="settings-icon"><ShieldCheck size={20}/></span><h2>{user?.username}</h2><button className="button button-secondary" onClick={handleSignOut}><LogOut size={17}/> Sign out</button></section>
-    <section className="panel settings-card password-card"><h2>Change password</h2><p className="muted">Changing your password ends this session.</p>{error && <div className="alert alert-error" role="alert">{error}</div>}
+  return <main className="settings-page"><header className="settings-page-heading"><PageHeading title="Settings"/><p>Manage your administrator account and security settings.</p></header><div className="settings-grid">
+    <section className="panel settings-card account-card"><h2 className="settings-section-title">Administrator Account</h2><div className="admin-profile"><span className="settings-icon"><UserRound size={26}/></span><div className="admin-profile-copy"><strong>{user?.username || '—'}</strong><span className="admin-role">Administrator</span><small>System administrator account.</small></div></div><button className="button settings-signout" onClick={handleSignOut}><LogOut size={16}/>Sign out</button></section>
+    <section className="panel settings-card password-card"><header className="security-heading"><span className="security-heading-icon"><LockKeyhole size={19}/></span><div><h2>Change Password</h2><p>Update your administrator password to keep your account secure.</p></div></header><div className="password-card-body">{error && <div className="alert alert-error" role="alert">{error}</div>}
       <form onSubmit={submit} className="form-stack password-form">
         {passwordFields.map(({ key, label, autoComplete }) => <label className="field" key={key}>
           <span>{label}</span>{key === 'next' && <small className="password-requirements">At least 12 characters and no more than 72 UTF-8 bytes.</small>}
-          <span className="password-input-wrap"><input required type={visible[key] ? 'text' : 'password'} autoComplete={autoComplete} maxLength="72" value={values[key]} onChange={(event) => setters[key](event.target.value)} />
+          <span className="password-input-wrap"><input required type={visible[key] ? 'text' : 'password'} autoComplete={autoComplete} maxLength="72" placeholder={key === 'current' ? 'Enter your current password' : key === 'next' ? 'Enter a new password' : 'Confirm your new password'} value={values[key]} onChange={(event) => setters[key](event.target.value)} />
             <button type="button" className="password-visibility" aria-label={`${visible[key] ? 'Hide' : 'Show'} ${label}`} aria-pressed={visible[key]} onClick={() => setVisible((state) => ({ ...state, [key]: !state[key] }))}>{visible[key] ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
           </span>
         </label>)}
+        <aside className="settings-session-notice"><Info size={17}/><p>Changing your password will end your current session. You will need to sign in again using your new password.</p></aside>
         <button className="button button-primary" disabled={busy}>{busy ? <><span className="spinner spinner-light"/> Updating…</> : <><Check size={16}/> Update password</>}</button>
-      </form>
+      </form></div>
     </section>
-  </div></>
+  </div></main>
 }
 
 export default SettingsPage

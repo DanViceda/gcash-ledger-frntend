@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Printer, X } from 'lucide-react'
+import { Printer, X, Eye } from 'lucide-react'
 import { dateTime, money } from '../../utils/format'
 import { dayLabel, mismatch, prepareDay, services, types } from './reportData'
 import { errorMessage } from '../../services/api'
@@ -11,7 +11,7 @@ export function DailyTable({ week, onSelect }) {
   }
   return <table className="report-table"><thead><tr><th>Date</th>{types.map(type => <th key={type}>{services[type]}</th>)}<th>Total transactions</th><th>Total earnings</th>{onSelect && <th>Details</th>}</tr></thead>
     <tbody>{week.days.map(day => <tr key={day.date} onClick={onSelect ? event => { if (!event.target.closest('button')) onSelect(day) } : undefined}>
-      <td>{dayLabel(day.date)}</td>{cells(day)}{onSelect && <td><button className="text-button" onClick={() => onSelect(day)}>Details</button></td>}</tr>)}</tbody>
+      <td>{dayLabel(day.date)}</td>{cells(day)}{onSelect && <td><button className="report-details-button" onClick={() => onSelect(day)}><Eye size={14}/>Details</button></td>}</tr>)}</tbody>
     <tfoot><tr><th>Weekly total</th>{cells(week.total)}{onSelect && <td/>}</tr></tfoot></table>
 }
 

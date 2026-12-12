@@ -250,8 +250,7 @@
 
 /* ==================== FORGOT PASSWORD / SIGN UP LINKS ==================== */
 
-.gcl-auth .gcl-auth__forgot,
-.gcl-auth .gcl-auth__signup button {
+.gcl-auth .gcl-auth__forgot {
   padding: 0;
   border: none;
   background: transparent;
@@ -270,8 +269,7 @@
 
 /* ==================== BUTTONS ==================== */
 
-.gcl-auth .gcl-auth__submit,
-.gcl-auth .gcl-auth__google {
+.gcl-auth .gcl-auth__submit {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -301,46 +299,9 @@
   cursor: wait;
 }
 
-.gcl-auth .gcl-auth__google {
-  border: 1px solid var(--gcl-line);
-  background: var(--gcl-field);
-  color: var(--gcl-text);
-  font-weight: 500;
-}
-
-.gcl-auth .gcl-auth__google:disabled,
-.gcl-auth .gcl-auth__forgot:disabled,
-.gcl-auth .gcl-auth__signup button:disabled {
+.gcl-auth .gcl-auth__forgot:disabled {
   opacity: 0.75;
   cursor: not-allowed;
-}
-
-
-/* ==================== DIVIDER + SIGN UP ==================== */
-
-.gcl-auth__divider {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: clamp(16px, 1.6vw, 22px) 0;
-  color: var(--gcl-muted);
-  font-size: 14px;
-}
-
-.gcl-auth__divider::before,
-.gcl-auth__divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--gcl-line);
-}
-
-.gcl-auth .gcl-auth__signup {
-  margin: 20px 0 0;
-  color: var(--gcl-muted);
-  text-align: center;
-  font-size: 14px;
-  font-weight: 400;
 }
 
 
@@ -448,13 +409,6 @@
     margin: -4px 0 10px;
   }
 
-  .gcl-auth__divider {
-    margin: 12px 0;
-  }
-
-  .gcl-auth .gcl-auth__signup {
-    margin-top: 12px;
-  }
 }
 
 /* Tablet and narrow laptop: hero on top, login card slides over it */
@@ -547,8 +501,7 @@
     font-size: 14px;
   }
 
-  .gcl-auth .gcl-auth__forgot,
-  .gcl-auth .gcl-auth__signup button {
+  .gcl-auth .gcl-auth__forgot {
     min-height: 44px;
   }
 
@@ -556,9 +509,6 @@
     margin: -10px 0 6px;
   }
 
-  .gcl-auth .gcl-auth__signup {
-    margin-top: 12px;
-  }
 }
 
 /* Short screens in tablet/phone layouts (landscape phones, zoomed laptops) */
@@ -609,13 +559,6 @@
     padding-bottom: 18px;
   }
 
-  .gcl-auth__divider {
-    margin: 8px 0;
-  }
-
-  .gcl-auth .gcl-auth__signup {
-    margin-top: 8px;
-  }
 }
 
 @media (max-width: 1100px) and (max-height: 560px) {
@@ -657,13 +600,6 @@
     padding-bottom: 16px;
   }
 
-  .gcl-auth__divider {
-    margin: 6px 0;
-  }
-
-  .gcl-auth .gcl-auth__signup {
-    margin-top: 6px;
-  }
 }
 
 
@@ -678,8 +614,7 @@
 
   .gcl-auth .gcl-auth__field input,
   .gcl-auth .gcl-auth__toggle,
-  .gcl-auth .gcl-auth__submit,
-  .gcl-auth .gcl-auth__google {
+  .gcl-auth .gcl-auth__submit {
     transition: none;
   }
 }
