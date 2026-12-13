@@ -1,9 +1,10 @@
 //Transactions.jsx
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowDownLeft, ArrowUpRight, Layers, Search, Smartphone, TrendingUp, Wallet } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api, errorMessage } from '../services/api'
 import { money } from '../utils/format'
+import { useBusinessDateRefresh } from '../hooks/useBusinessDateRefresh'
 import EmptyState from '../components/ui/EmptyState'
 import PageHeading from '../components/ui/PageHeading'
 import Pagination from '../components/ui/Pagination'
@@ -48,6 +49,12 @@ function TransactionsPage() {
   const [selected, setSelected] = useState(null)
   const [summary, setSummary] = useState(null)
   const [summaryError, setSummaryError] = useState('')
+  const [summaryAttempt, setSummaryAttempt] = useState(0)
+  const summarySequence = useRef(0)
+  const businessDate = useBusinessDateRefresh(() => {
+    setSummaryError('')
+    setSummaryAttempt(value => value + 1)
+  })
 
   const load = useCallback(async () => {
     setLoading(true); setError('')
@@ -64,13 +71,15 @@ function TransactionsPage() {
   useEffect(() => { void Promise.resolve().then(load) }, [load])
   useEffect(() => {
     const controller = new AbortController()
+    const sequence = ++summarySequence.current
     api.get('/reports/today', { signal: controller.signal })
-      .then(({ data }) => setSummary(data))
+      .then(({ data }) => { if (!controller.signal.aborted && summarySequence.current === sequence) { setSummary(data); setSummaryError('') } })
       .catch(err => {
-        if (!controller.signal.aborted) setSummaryError(errorMessage(err, 'Could not load today’s summary.'))
+        if (!controller.signal.aborted && summarySequence.current === sequence) setSummaryError(errorMessage(err, 'Could not load today’s summary.'))
       })
     return () => controller.abort()
-  }, [])
+  }, [summaryAttempt])
+  const summaryMatchesDate = summary?.businessDate === businessDate
 
   return <div className="transactions-page">
     <header className="transactions-heading"><div><PageHeading title="Transactions" /><p>View, search, and manage all transactions.</p></div>
@@ -79,10 +88,11 @@ function TransactionsPage() {
       </nav>
     </header>
     <section className="transactions-summary" aria-label="Today's summary">
-      {summaryError ? <div className="transactions-summary-error" role="alert">{summaryError}</div> : !summary ? <div className="transactions-summary-loading" aria-busy="true">Loading today’s summary…</div> : <>
+      {!summaryMatchesDate ? summaryError ? <div className="transactions-summary-error" role="alert">Today's summary is unavailable for {businessDate}. Previous-day totals are hidden. {summaryError}<button className="text-button" onClick={() => setSummaryAttempt(value => value + 1)}>Retry</button></div> : <div className="transactions-summary-loading" aria-busy="true">Updating today’s summary…</div> : <>
         <SummaryCard icon={Layers} label="Completed transactions" value={summary.transactionCountToday} tone="count" />
         <SummaryCard icon={TrendingUp} label="Today's Earnings" value={money(summary.earningsTodayCentavos)} tone="earnings" />
         <SummaryCard icon={Wallet} label="Transaction volume" value={money(summary.transactionVolumeTodayCentavos)} tone="balance" />
+        {summaryError && <div className="transactions-summary-error" role="status">Refresh failed. Showing the last loaded totals. {summaryError}<button className="text-button" onClick={() => setSummaryAttempt(value => value + 1)}>Retry</button></div>}
       </>}
     </section>
     <div className="filters-bar"><label className="field compact-field transaction-search"><span>Search</span><div className="tx-search-input"><Search size={16}/><input value={filters.search} onChange={(e) => { setFilter('search', e.target.value); setFilter('page', 0) }} placeholder="Search reference, customer or phone..." /></div></label><label className="field compact-field"><span>Type</span><select aria-label="Type" value={filters.type} onChange={(e) => { setFilter('type', e.target.value); setFilter('page', 0) }}><option value="">All Types</option><option value="CASH_IN">Cash In</option><option value="CASH_OUT">Cash Out</option><option value="LOAD">Load</option></select></label><label className="field compact-field"><span>Status</span><select aria-label="Status" value={filters.status} onChange={(e) => { setFilter('status', e.target.value); setFilter('page', 0) }}><option value="">All Statuses</option><option value="COMPLETED">Completed</option><option value="VOIDED">Voided</option></select></label><label className="field compact-field"><span>From</span><input type="date" value={filters.from} onChange={(e) => { setFilter('from', e.target.value); setFilter('page', 0) }} /></label><label className="field compact-field"><span>To</span><input type="date" value={filters.to} onChange={(e) => { setFilter('to', e.target.value); setFilter('page', 0) }} /></label><button className="button button-quiet filter-clear" onClick={() => { setFilter('search', ''); setFilter('type', ''); setFilter('status', ''); setFilter('from', ''); setFilter('to', ''); setFilter('page', 0) }}>Clear filters</button></div>

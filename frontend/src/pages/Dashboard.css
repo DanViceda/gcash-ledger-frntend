@@ -397,3 +397,20 @@
     transition: none;
   }
 }
+.ledger-dashboard .dash-rollover-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #d5e3f6;
+  border-radius: 8px;
+  color: #23466f;
+  background: #edf3fc;
+  font-size: 12px;
+}
+
+.ledger-dashboard .dash-refresh-note {
+  margin: 8px 0 0;
+  color: #748092;
+  font-size: 11px;
+}

@@ -10,15 +10,20 @@ import TransactionTable from '../components/transactions/TransactionTable'
 import TransactionDetails from '../components/transactions/TransactionDetails'
 import PrintPreview, { DailyTable, ReportDialog } from '../components/reports/PrintPreview'
 import { dayLabel, mismatch, offsetDay, services, summarize, transactionsQuery, types, useReport } from '../components/reports/reportData'
+import { useBusinessDateRefresh } from '../hooks/useBusinessDateRefresh'
 import './Reports.css'
 
-function EarningsChart({ today }) {
+function EarningsChart({ today, refreshToken }) {
   const [from, setFrom] = useState(today.slice(0, 7) + '-01')
   const [to, setTo] = useState(today)
+  const [fromEdited, setFromEdited] = useState(false)
+  const [toEdited, setToEdited] = useState(false)
   const [groupBy, setGroupBy] = useState('day')
   const [attempt, retry] = useState(0)
-  const valid = from && to && from <= to
-  const { data, error } = useReport(valid ? '/reports/earnings' : null, new URLSearchParams({ from, to, groupBy }).toString(), attempt)
+  const effectiveFrom = fromEdited ? from : today.slice(0, 7) + '-01'
+  const effectiveTo = toEdited ? to : today
+  const valid = effectiveFrom && effectiveTo && effectiveFrom <= effectiveTo
+  const { data, error } = useReport(valid ? '/reports/earnings' : null, new URLSearchParams({ from: effectiveFrom, to: effectiveTo, groupBy }).toString(), attempt + refreshToken)
   const rows = data?.periods.map(row => {
     const fullDate = row.periodStart + ({ day: '', month: '-01', year: '-01-01' }[groupBy])
     const options = { day: { month: 'short', day: 'numeric' }, month: { month: 'short', year: 'numeric' }, year: { year: 'numeric' } }
@@ -26,7 +31,7 @@ function EarningsChart({ today }) {
   })
   return <section className="report-card report-chart-card"><div className="report-section-head chart-section-head"><div className="report-section-title"><span className="report-title-icon chart-title-icon"><TrendingUp size={18}/></span><div><h2>Fee earnings</h2><p>Voided transactions are excluded.</p></div></div>
     <div className="report-filters"><label>Group by<select value={groupBy} onChange={e => setGroupBy(e.target.value)}>{['day','month','year'].map(g => <option key={g} value={g}>{g[0].toUpperCase()+g.slice(1)}</option>)}</select></label>
-    <label>From<input type="date" value={from} max={to} onChange={e => setFrom(e.target.value)}/></label><label>To<input type="date" value={to} min={from} onChange={e => setTo(e.target.value)}/></label></div>
+    <label>From<input type="date" value={effectiveFrom} max={effectiveTo} onChange={e => { setFrom(e.target.value); setFromEdited(true) }}/></label><label>To<input type="date" value={effectiveTo} min={effectiveFrom} onChange={e => { setTo(e.target.value); setToEdited(true) }}/></label></div>
     </div>
     {!valid ? <p role="alert">Select a valid date range.</p> : error ? <p role="alert">{error} <button className="text-button" onClick={() => retry(n => n+1)}>Retry</button></p> :
     !rows ? <Skeleton className="report-plot"/> : !rows.length ? <EmptyState title="No earnings in this period"/> :
@@ -39,9 +44,10 @@ function EarningsChart({ today }) {
 }
 
 export default function ReportsPage() {
-  const today = localDate()
   const [attempt, retry] = useState(0)
+  const today = useBusinessDateRefresh(() => retry(value => value + 1))
   const summary = useReport('/reports/today', '', attempt)
+  const summaryStale = Boolean(summary.data && summary.data.businessDate !== today)
   const end = summary.data?.businessDate || today
   const start = offsetDay(end, -6)
   const weekly = useReport('/reports/earnings', new URLSearchParams({ from: start, to: end, groupBy: 'day' }).toString(), attempt)
@@ -57,7 +63,7 @@ export default function ReportsPage() {
   const noteMismatch = useCallback(date => setIssues(prev => ({ ...prev, [date]: true })), [])
   const day = week?.days.find(row => row.date === selected)
   const daily = useReport(day ? '/transactions' : null, day ? transactionsQuery(day.date, page, 20) : '', attempt)
-  const current = summary.data
+  const current = summary.data?.businessDate === today ? summary.data : null
   const conflicts = { ...issues }
   if (week && current && (week.days[0].count !== current.transactionCountToday || week.days[0].fees !== BigInt(current.earningsTodayCentavos))) conflicts[end] = true
   const batch = daily.data
@@ -72,10 +78,11 @@ export default function ReportsPage() {
   const error = summary.error || weekly.error || invalid || (conflict && mismatch)
   return <div className="reports-page"><header><PageHeading title="Reports"/><p>Analyze your transaction performance and service earnings.</p></header>
     {error && <p role="alert">{error} <button className="text-button" onClick={refresh}>Retry</button></p>}
+    {summaryStale && <p role="status">Updating today's figures for {dayLabel(today)}…</p>}
     <div className="report-cards">{[['Today’s earnings', current && money(current.earningsTodayCentavos), current && dayLabel(current.businessDate), TrendingUp, 'earnings-metric'],
       ['Completed transactions', current?.transactionCountToday, current && money(current.transactionVolumeTodayCentavos)+' total amount', Layers, 'transactions-metric']].map(([label,value,detail,Icon,style]) =>
       <section className={`report-card report-metric ${style}`} key={label}><span className="report-metric-icon"><Icon size={23}/></span><div className="report-metric-copy"><span>{label}</span>{current ? <><strong>{value}</strong><small>{detail}</small></> : summary.error ? <p>Unavailable</p> : <Skeleton className="sk-metric"/>}</div></section>)}</div>
-    <div className="report-middle"><EarningsChart today={today}/><section className="report-card report-weekly-card"><div className="report-section-head weekly-section-head"><div className="report-section-title"><span className="report-title-icon weekly-title-icon"><CalendarDays size={18}/></span><div><h2>Weekly summary</h2><p>{dayLabel(start)} – {dayLabel(end)}</p></div></div></div>
+    <div className="report-middle"><EarningsChart today={today} refreshToken={attempt}/><section className="report-card report-weekly-card"><div className="report-section-head weekly-section-head"><div className="report-section-title"><span className="report-title-icon weekly-title-icon"><CalendarDays size={18}/></span><div><h2>Weekly summary</h2><p>{dayLabel(start)} – {dayLabel(end)}</p></div></div></div>
       {week ? <div className="report-stats"><div className="report-count-row"><Layers size={17}/><span>Completed transactions</span><strong>{week.total.count}</strong></div><div className="report-fees-total"><Wallet size={19}/><div><span>Total fee earnings</span><strong>{money(week.total.fees)}</strong></div></div></div> : weekly.error || invalid ? <p>Unavailable</p> : <Skeleton className="sk-metric"/>}</section></div>
     <section className="report-card report-daily-card"><header><h2 className="report-table-title"><ClipboardList size={18}/>Daily transactions summary</h2><button className="button report-print-button" disabled={!week} onClick={() => setPrinting(true)}><Printer size={16}/>Print report</button></header>
       {week ? <div className="report-scroll"><DailyTable week={week} onSelect={d => { setPage(0); select(d.date) }}/></div> : weekly.error || invalid ? <p>Unavailable</p> : <Skeleton className="sk-metric"/>}</section>

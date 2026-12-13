@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Eye, Layers, TrendingUp, Smartphone, Wallet } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api, errorMessage } from '../services/api'
 import { money } from '../utils/format'
+import { manilaDayRange, offsetBusinessDate } from '../utils/businessDate'
+import { useBusinessDateRefresh } from '../hooks/useBusinessDateRefresh'
 import Skeleton from '../components/ui/Skeleton'
 import TransactionDetails from '../components/transactions/TransactionDetails'
 import { EarningsChart, TypeChart } from './DashboardCharts'
@@ -16,34 +18,36 @@ const services = {
 const calendar = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium' })
 const clock = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', timeStyle: 'short' })
 
-function dayOffset(date, days) {
-  const value = new Date(date + 'T00:00:00Z')
-  value.setUTCDate(value.getUTCDate() + days)
-  return value.toISOString().slice(0, 10)
-}
-
-function useDashboardRequest(path, query = '') {
+function useDashboardRequest(path, query = '', refreshKey = 0) {
   const [version, refresh] = useState(0)
   const [result, setResult] = useState({})
+  const requestSequence = useRef(0)
   useEffect(() => {
     if (!path) return
     const controller = new AbortController()
+    const sequence = ++requestSequence.current
     const params = new URLSearchParams(query)
     api.get(path, { params, signal: controller.signal }).then(({ data }) => {
-      if (!controller.signal.aborted) setResult({ path, query, version, data })
+      if (!controller.signal.aborted && requestSequence.current === sequence) setResult({ path, query, version, refreshKey, data })
     }).catch(err => {
-      if (!controller.signal.aborted) setResult({ path, query, version, error: errorMessage(err) })
+      if (!controller.signal.aborted && requestSequence.current === sequence) setResult(previous => ({
+        path, query, version, refreshKey,
+        ...(previous.path === path && previous.query === query && previous.data ? { data: previous.data } : {}),
+        error: errorMessage(err),
+      }))
     })
     return () => controller.abort()
-  }, [path, query, version])
-  const current = result.path === path && result.query === query && result.version === version
-  return { ...(current ? result : {}), retry: () => refresh(n => n + 1) }
+  }, [path, query, version, refreshKey])
+  const sameRequest = result.path === path && result.query === query
+  const retry = useCallback(() => refresh(n => n + 1), [])
+  const currentError = sameRequest && result.version === version && result.refreshKey === refreshKey ? result.error : undefined
+  return { ...(sameRequest ? result : {}), error: currentError, isRefreshing: sameRequest && (result.version !== version || result.refreshKey !== refreshKey), retry }
 }
 
 function State({ request, children }) {
-  if (request.error) return <div role="alert" className="dash-state">{request.error} <button className="text-button" onClick={request.retry}>Retry</button></div>
+  if (!request.data && request.error) return <div role="alert" className="dash-state">{request.error} <button className="text-button" onClick={request.retry}>Retry</button></div>
   if (!request.data) return <div aria-label="Loading" aria-busy="true"><Skeleton className="sk-metric" /></div>
-  return children(request.data)
+  return <>{children(request.data)}{request.error && <p className="dash-refresh-note" role="status">Refresh failed. Showing the last loaded data.</p>}</>
 }
 
 function Metric({ icon: Icon, label, value, tone }) {
@@ -78,14 +82,19 @@ function HistoryList({ items, onSelect }) {
 
 export default function DashboardPage() {
   const [drawer, setDrawer] = useState(null)
+  const [refreshKey, triggerRefresh] = useState(0)
+  const date = useBusinessDateRefresh(() => triggerRefresh(value => value + 1))
+  const summary = useDashboardRequest('/reports/today', '', refreshKey)
+  const summaryMatchesDate = summary.data?.businessDate === date
+  const summaryView = summaryMatchesDate ? summary : { ...summary, data: null }
+  const { from, to } = manilaDayRange(date)
+  const range = new URLSearchParams({ from, to, size: 20 }).toString()
+  const history = useDashboardRequest('/transactions', range, refreshKey)
+  const week = useDashboardRequest('/reports/earnings', new URLSearchParams({ from: offsetBusinessDate(date, -6), to: date, groupBy: 'day' }).toString(), refreshKey)
+  const refreshDashboard = useCallback(() => triggerRefresh(value => value + 1), [])
   function openDrawer(record, trigger) {
     setDrawer({ record, trigger })
   }
-  const summary = useDashboardRequest('/reports/today')
-  const date = summary.data?.businessDate
-  const range = date ? new URLSearchParams({ from: date + 'T00:00:00+08:00', to: dayOffset(date, 1) + 'T00:00:00+08:00', size: 20 }).toString() : ''
-  const history = useDashboardRequest(date ? '/transactions' : null, range)
-  const week = useDashboardRequest(date ? '/reports/earnings' : null, date ? 'from=' + dayOffset(date, -6) + '&to=' + date : '')
   return <div className="ledger-dashboard">
     <header className="dash-heading"><h1>Dashboard</h1>
       <nav className="dash-actions" aria-label="New transaction">{Object.entries(services).map(([type, { label, Icon }]) =>
@@ -95,8 +104,8 @@ export default function DashboardPage() {
       <div className="dash-upper">
         <section className="dash-card dash-earnings"><header><h2>Total Earnings (Last 7 Days)</h2>
           {week.data && <div className="dash-week"><small>Weekly Total</small><strong>{money(week.data.periods.reduce((sum, row) => sum + BigInt(row.earningsCentavos), 0n))}</strong></div>}
-        </header><State request={summary.error ? summary : week}>{data => <EarningsChart periods={data.periods}/>}</State></section>
-        <section className="dash-summary" aria-label="Financial summary"><State request={summary}>{s => <>
+        </header><State request={week}>{data => <EarningsChart periods={data.periods}/>}</State></section>
+        <section className="dash-summary" aria-label="Financial summary"><State request={summaryView}>{s => <>
           <Metric icon={Wallet} label="Total Balance" value={money(BigInt(s.cashCentavos) + BigInt(s.gcashCentavos))} tone="balance"/>
           <Metric icon={Layers} label="Total Transactions" value={s.transactionCountToday} tone="count"/>
           <Metric icon={TrendingUp} label="Today's Earnings" value={money(s.earningsTodayCentavos)} tone="earnings"/>
@@ -108,13 +117,17 @@ export default function DashboardPage() {
       </div>
       <div className="dash-lower">
         <section className="dash-card"><header><h2>Today's Transaction History</h2><Link to="/transactions">View all transactions &rarr;</Link></header>
-          <State request={summary.error ? summary : history}>{data => <HistoryList items={data.content} onSelect={openDrawer}/>}</State></section>
+          <State request={history}>{data => <HistoryList items={data.content} onSelect={openDrawer}/>}</State></section>
         <section className="dash-card dash-types"><header><h2>Transactions by Type (Today)</h2></header>
-          <State request={summary}>{s => <TypeChart rows={Object.entries(services).map(([type, { label }]) => ({
+          <State request={summaryView}>{s => <TypeChart rows={Object.entries(services).map(([type, { label }]) => ({
             type, name: label, count: s.earningsByType.find(row => row.type === type)?.transactionCount,
           }))}/>}</State></section>
       </div>
     </div>
+    {!summaryMatchesDate && <div className="dash-rollover-notice" role={summary.error ? 'alert' : 'status'}>
+      {summary.error ? `Could not load dashboard figures for ${date}. Previous-day figures are hidden.` : `Updating dashboard figures for ${date}…`}
+      {summary.error && <button className="text-button" onClick={refreshDashboard}>Retry</button>}
+    </div>}
     {drawer && <TransactionDetails item={drawer.record} readOnly variant="receipt" returnFocusTo={drawer.trigger} onClose={() => setDrawer(null)} />}
   </div>
 }
