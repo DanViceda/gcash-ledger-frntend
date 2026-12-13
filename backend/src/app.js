@@ -20,6 +20,7 @@ app.use(cors({origin:(origin,cb)=>{if(!origin||config.corsOrigins.includes(origi
 app.use(express.json({limit:'64kb'}));app.use(cookieParser())
 app.use((req,res,next)=>{if(req.path==='/health'){if(req.method!=='GET')return res.sendStatus(405);return res.json({status:'ok'})}next()})
 app.use(csrf)
+app.use(['/transactions','/reports'],(_req,res,next)=>{res.set('Cache-Control','private, no-store, max-age=0');next()})
 app.use('/auth',authRouter)
 app.use('/customers',requireAuth,customersRouter)
 app.use('/transactions',requireAuth,transactionsRouter)
