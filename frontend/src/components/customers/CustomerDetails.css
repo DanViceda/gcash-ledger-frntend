@@ -1,12 +1,9 @@
-.phone-cell{font-variant-numeric:tabular-nums}
-.customer-detail-head{display:flex;align-items:center;justify-content:space-between;padding:2px 0 18px;border-bottom:1px solid var(--border)}
-.customer-phone{margin:7px 0 4px;font-family:var(--font-sans);font-size:20px;font-variant-numeric:tabular-nums}
-.inline-edit{display:flex;gap:7px;margin-top:7px}
-.inline-edit input{max-width:220px}
-.customer-detail-head>div:first-child{min-width:0;overflow-wrap:anywhere}
-.customer-detail-head>.button{flex:0 0 auto}
-.customer-detail-head .customer-phone{overflow-wrap:anywhere}
-.customer-edit{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
-.customer-edit>input{grid-column:1/-1;max-width:none}
-.customer-edit>div{min-width:0}
-.customer-edit>div input{max-width:none}
+.customer-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px; background: var(--surface-subtle); border-radius: 10px; }
+.customer-detail-head > div { min-width: 0; flex: 1; }
+.customer-detail-head dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(180px,100%),1fr)); gap: 14px; }
+.customer-detail-head dt { color: var(--muted); font-size: 12px; }
+.customer-detail-head dd { margin-top: 3px; overflow-wrap: anywhere; font-weight: 500; }
+.customer-edit { display: grid; gap: 12px; }
+.customer-edit small { display: block; margin-top: 5px; }
+.customer-edit .button { justify-self: start; }
+.customer-transactions-heading { margin: 22px 0 12px; }

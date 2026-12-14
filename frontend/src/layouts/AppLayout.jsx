@@ -1,17 +1,21 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeftRight,
   ChartNoAxesCombined,
   LayoutDashboard,
   LogOut,
   Menu,
+  PanelLeft,
+  X,
+  Clock3,
   Settings,
   Users,
   Wallet,
 } from 'lucide-react'
 import {
   NavLink,
+  useLocation,
   useNavigate,
 } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -58,11 +62,30 @@ function Shell({ children }) {
   const [now, setNow] = useState(() => new Date())
 
   const navigate = useNavigate()
-  const displayName =
-    user?.username ||
-    user?.email?.split('@')[0] ||
-    'User'
+  const { pathname } = useLocation()
+  const page = navItems.find(item => item.to === pathname)?.label ??
+    (pathname === '/transactions/new' ? 'New transaction' : 'Settings')
+  const [collapsed, setCollapsed] = useState(false)
+  const menuTrigger = useRef(null)
+  const closeButton = useRef(null)
 
+  useEffect(() => {
+    if (!mobileOpen) return
+    const trigger = menuTrigger.current
+    closeButton.current?.focus()
+    const desktop = window.matchMedia('(min-width: 961px)')
+    const close = () => setMobileOpen(false)
+    function escape(event) {
+      if (event.key === 'Escape') close()
+    }
+    desktop.addEventListener('change', close)
+    window.addEventListener('keydown', escape)
+    return () => {
+      desktop.removeEventListener('change', close)
+      window.removeEventListener('keydown', escape)
+      trigger?.focus()
+    }
+  }, [mobileOpen])
 
   /* ==================== LOCAL CLOCK ==================== */
 
@@ -90,12 +113,12 @@ function Shell({ children }) {
 
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-collapsed={collapsed}>
 
       {/* Mobile navigation overlay */}
       {mobileOpen && (
         <button
-          className="mobile-scrim"
+          className="mobile-scrim" tabIndex={-1}
           aria-label="Close navigation"
           onClick={() => setMobileOpen(false)}
         />
@@ -104,7 +127,7 @@ function Shell({ children }) {
 
       {/* ==================== SIDEBAR ==================== */}
 
-      <aside
+      <aside id="navigation" aria-label="Navigation"
         className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}
       >
 
@@ -116,7 +139,13 @@ function Shell({ children }) {
             alt=""
             aria-hidden="true"
           />
-          <span>Gcash Ledger</span>
+          <span>GCash Ledger</span>
+          <button type="button" className="icon-button collapse-nav" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed} onClick={() => setCollapsed(value => !value)}>
+            <PanelLeft size={16}/>
+          </button>
+          <button type="button" className="icon-button close-nav" ref={closeButton}
+            aria-label="Close menu" onClick={() => setMobileOpen(false)}><X size={18}/></button>
         </div>
 
 
@@ -130,7 +159,7 @@ function Shell({ children }) {
 
           {navItems.map(({ to, label, icon: Icon, end }) => (
             <NavLink
-              key={to}
+              key={to} aria-label={label} title={collapsed ? label : undefined}
               to={to}
               end={end}
               onClick={() => setMobileOpen(false)}
@@ -138,7 +167,7 @@ function Shell({ children }) {
                 `nav-link ${isActive ? 'active' : ''}`
               }
             >
-              <Icon size={19} strokeWidth={1.8} />
+              <Icon size={17} strokeWidth={1.8} />
               <span>{label}</span>
             </NavLink>
           ))}
@@ -147,40 +176,39 @@ function Shell({ children }) {
 
 
         {/* Secondary navigation */}
-        <div className="sidebar-bottom">
+        <nav
+          className="side-nav-secondary"
+          aria-label="Other navigation"
+        >
 
-          <nav
-            className="side-nav-secondary"
-            aria-label="Other navigation"
+          <p className="nav-caption">Other</p>
+
+          <NavLink
+            to="/settings" aria-label="Settings" title={collapsed ? "Settings" : undefined}
+            onClick={() => setMobileOpen(false)}
+            className={({ isActive }) =>
+              `nav-link ${isActive ? 'active' : ''}`
+            }
           >
+            <Settings size={17} strokeWidth={1.8} />
+            <span>Settings</span>
+          </NavLink>
 
-            <p className="nav-caption">Other</p>
+        </nav>
 
-            <NavLink
-              to="/settings"
-              onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                `nav-link ${isActive ? 'active' : ''}`
-              }
-            >
-              <Settings size={19} strokeWidth={1.8} />
-              <span>Settings</span>
-            </NavLink>
+        <div className="sidebar-bottom">
+          <button
+            type="button"
+            className="nav-link signout-link" aria-label="Sign out" title="Sign out"
+            disabled={signingOut}
+            onClick={handleLogout}
+          >
+            <LogOut size={17} strokeWidth={1.8} />
 
-            <button
-              type="button"
-              className="nav-link signout-link"
-              disabled={signingOut}
-              onClick={handleLogout}
-            >
-              <LogOut size={19} strokeWidth={1.8} />
-
-              <span>
-                {signingOut ? 'Signing out…' : 'Sign out'}
-              </span>
-            </button>
-
-          </nav>
+            <span>
+              {signingOut ? 'Signing out…' : 'Sign out'}
+            </span>
+          </button>
 
 
           {/* User profile */}
@@ -204,59 +232,36 @@ function Shell({ children }) {
 
       {/* ==================== MAIN CONTENT ==================== */}
 
-      <main className="main-area">
-        <header className="welcome-topbar">
-          <svg
-            className="welcome-topbar__shape"
-            viewBox="0 0 660 870"
-            preserveAspectRatio="xMidYMid slice"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d="M445 315 L835 540 L835 990 L445 1215 L55 990 L55 540 Z M445 465 L185 615 L185 915 L445 1065 L705 915 L705 615 Z"
-              fill="currentColor"
-              fillRule="evenodd"
-            />
-          </svg>
-          <div className="welcome-topbar__intro">
-            <button
-              className="icon-button mobile-menu"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation"
-            >
-              <Menu />
+      <main className="main-area" inert={mobileOpen}>
+        <div className="page-wrap">
+          <div className="shell-meta">
+            <button className="icon-button mobile-menu" ref={menuTrigger} onClick={() => setMobileOpen(true)}
+              aria-expanded={mobileOpen} aria-controls="navigation" aria-label="Open navigation">
+              <Menu size={19}/>
             </button>
-
-            <div className="welcome-topbar__greeting">
-              <h1 title={`Welcome back, ${displayName}`}>Welcome back, {displayName}</h1>
-              <p>Stay on top of your daily cash flow.</p>
+            <div className="breadcrumb"><span>GCash Ledger</span><span aria-hidden="true">/</span>{page}</div>
+            <div className="manila-time" aria-label="Manila time" title="Philippine time">
+              <span className="date">
+                {new Intl.DateTimeFormat('en-PH', {
+                  timeZone: 'Asia/Manila',
+                  weekday: 'short',
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                }).format(now)}
+              </span>
+              <Clock3 size={14}/>
+              <span className="clock" aria-label="Current time in Manila">
+                {new Intl.DateTimeFormat('en-PH', {
+                  timeZone: 'Asia/Manila',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit',
+                  hour12: true,
+                }).format(now)}
+              </span>
             </div>
           </div>
-
-          <div className="welcome-topbar__time" aria-label="Manila time">
-            <span className="welcome-topbar__clock" aria-label="Current time in Manila">
-              {new Intl.DateTimeFormat('en-PH', {
-                timeZone: 'Asia/Manila',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: true,
-              }).format(now)}
-            </span>
-            <span className="welcome-topbar__date">
-              {new Intl.DateTimeFormat('en-PH', {
-                timeZone: 'Asia/Manila',
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric',
-              }).format(now)}
-            </span>
-          </div>
-        </header>
-
-        <div className="page-wrap">
           {children}
         </div>
 

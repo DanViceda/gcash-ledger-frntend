@@ -20,9 +20,8 @@ const quickActions = [
 ]
 
 function SummaryCard({ icon: Icon, label, value, tone = '' }) {
-  return <article className={`transactions-summary-card ${tone}`}>
-    <span className="transactions-summary-icon"><Icon size={19} aria-hidden="true" /></span>
-    <span>{label}</span>
+  return <article className={`kpi ${tone}`}>
+    <span className="kpi-label"><Icon aria-hidden="true"/>{label}</span>
     <strong>{value}</strong>
   </article>
 }
@@ -95,9 +94,10 @@ function TransactionsPage() {
         {summaryError && <div className="transactions-summary-error" role="status">Refresh failed. Showing the last loaded totals. {summaryError}<button className="text-button" onClick={() => setSummaryAttempt(value => value + 1)}>Retry</button></div>}
       </>}
     </section>
+    <section className="panel table-panel" aria-label="Transaction history">
     <div className="filters-bar"><label className="field compact-field transaction-search"><span>Search</span><div className="tx-search-input"><Search size={16}/><input value={filters.search} onChange={(e) => { setFilter('search', e.target.value); setFilter('page', 0) }} placeholder="Search reference, customer or phone..." /></div></label><label className="field compact-field"><span>Type</span><select aria-label="Type" value={filters.type} onChange={(e) => { setFilter('type', e.target.value); setFilter('page', 0) }}><option value="">All Types</option><option value="CASH_IN">Cash In</option><option value="CASH_OUT">Cash Out</option><option value="LOAD">Load</option></select></label><label className="field compact-field"><span>Status</span><select aria-label="Status" value={filters.status} onChange={(e) => { setFilter('status', e.target.value); setFilter('page', 0) }}><option value="">All Statuses</option><option value="COMPLETED">Completed</option><option value="VOIDED">Voided</option></select></label><label className="field compact-field"><span>From</span><input type="date" value={filters.from} onChange={(e) => { setFilter('from', e.target.value); setFilter('page', 0) }} /></label><label className="field compact-field"><span>To</span><input type="date" value={filters.to} onChange={(e) => { setFilter('to', e.target.value); setFilter('page', 0) }} /></label><button className="button button-quiet filter-clear" onClick={() => { setFilter('search', ''); setFilter('type', ''); setFilter('status', ''); setFilter('from', ''); setFilter('to', ''); setFilter('page', 0) }}>Clear filters</button></div>
     {error && <div className="alert alert-error">{error}<button className="text-button" onClick={load}>Retry</button></div>}
-    <section className="panel table-panel">{loading ? <div className="skeleton-list"><Skeleton/><Skeleton/><Skeleton/><Skeleton/></div> : result.content.length ? <><TransactionTable items={result.content} listing splitDateTime className="transactions-table" onSelect={setSelected} /><TransactionPagination page={filters.page} totalPages={result.totalPages} totalElements={result.totalElements} onChange={(page) => setFilter('page', page)} /></> : <EmptyState icon={Search} title="No matching transactions" body="Try a different filter, or create your first transaction." action={<Link className="button button-primary" to="/transactions/new">New transaction</Link>} />}</section>
+    {loading ? <div className="skeleton-list"><Skeleton/><Skeleton/><Skeleton/><Skeleton/></div> : result.content.length ? <><TransactionTable items={result.content} listing splitDateTime className="transactions-table" onSelect={setSelected} /><TransactionPagination page={filters.page} totalPages={result.totalPages} totalElements={result.totalElements} onChange={(page) => setFilter('page', page)} /></> : <EmptyState icon={Search} title="No matching transactions" body="Try a different filter, or create your first transaction." action={<Link className="button button-primary" to="/transactions/new">New transaction</Link>} />}</section>
     {selected && <TransactionDetails item={selected} variant="receipt" onClose={() => setSelected(null)} onChanged={load} />}
   </div>
 }

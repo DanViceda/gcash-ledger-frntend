@@ -36,10 +36,16 @@ function EarningsChart({ today, refreshToken }) {
     {!valid ? <p role="alert">Select a valid date range.</p> : error ? <p role="alert">{error} <button className="text-button" onClick={() => retry(n => n+1)}>Retry</button></p> :
     !rows ? <Skeleton className="report-plot"/> : !rows.length ? <EmptyState title="No earnings in this period"/> :
     <div className="report-plot"><ResponsiveContainer width="100%" height="100%"><AreaChart data={rows} margin={{ top: 12, right: 16, bottom: 0, left: 0 }}>
+      <defs>
+        <linearGradient id="report-earnings" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#4285ef" stopOpacity={0.24}/>
+          <stop offset="100%" stopColor="#4285ef" stopOpacity={0.02}/>
+        </linearGradient>
+      </defs>
       <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4"/><XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12}/>
       <YAxis tickFormatter={n => '₱'+n.toLocaleString('en-PH')} tickLine={false} axisLine={false} width={68} fontSize={12}/>
       <Tooltip contentStyle={{ border: '1px solid #dfe5ed', borderRadius: 8, fontSize: 12 }} formatter={(_, __, item) => [money(item.payload.earningsCentavos), 'Fee earnings']}/>
-      <Area type="monotone" dataKey="pesos" stroke="#1351AA" strokeWidth={2} fill="#1351AA" fillOpacity={0.07} dot={{ r: 2, fill: '#1351AA' }} activeDot={{ r: 4 }} isAnimationActive={false}/>
+      <Area type="monotone" dataKey="pesos" stroke="var(--accent)" strokeWidth={2} fill="url(#report-earnings)" fillOpacity={1} dot={false} activeDot={{ r: 4 }} isAnimationActive={false}/>
     </AreaChart></ResponsiveContainer></div>}</section>
 }
 
@@ -81,7 +87,7 @@ export default function ReportsPage() {
     {summaryStale && <p role="status">Updating today's figures for {dayLabel(today)}…</p>}
     <div className="report-cards">{[['Today’s earnings', current && money(current.earningsTodayCentavos), current && dayLabel(current.businessDate), TrendingUp, 'earnings-metric'],
       ['Completed transactions', current?.transactionCountToday, current && money(current.transactionVolumeTodayCentavos)+' total amount', Layers, 'transactions-metric']].map(([label,value,detail,Icon,style]) =>
-      <section className={`report-card report-metric ${style}`} key={label}><span className="report-metric-icon"><Icon size={23}/></span><div className="report-metric-copy"><span>{label}</span>{current ? <><strong>{value}</strong><small>{detail}</small></> : summary.error ? <p>Unavailable</p> : <Skeleton className="sk-metric"/>}</div></section>)}</div>
+      <section className={`kpi ${style}`} key={label}><span className="kpi-label"><Icon aria-hidden="true"/>{label}</span>{current ? <><strong>{value}</strong><small>{detail}</small></> : summary.error ? <p>Unavailable</p> : <Skeleton className="sk-metric"/>}</section>)}</div>
     <div className="report-middle"><EarningsChart today={today} refreshToken={attempt}/><section className="report-card report-weekly-card"><div className="report-section-head weekly-section-head"><div className="report-section-title"><span className="report-title-icon weekly-title-icon"><CalendarDays size={18}/></span><div><h2>Weekly summary</h2><p>{dayLabel(start)} – {dayLabel(end)}</p></div></div></div>
       {week ? <div className="report-stats"><div className="report-count-row"><Layers size={17}/><span>Completed transactions</span><strong>{week.total.count}</strong></div><div className="report-fees-total"><Wallet size={19}/><div><span>Total fee earnings</span><strong>{money(week.total.fees)}</strong></div></div></div> : weekly.error || invalid ? <p>Unavailable</p> : <Skeleton className="sk-metric"/>}</section></div>
     <section className="report-card report-daily-card"><header><h2 className="report-table-title"><ClipboardList size={18}/>Daily transactions summary</h2><button className="button report-print-button" disabled={!week} onClick={() => setPrinting(true)}><Printer size={16}/>Print report</button></header>

@@ -1,5 +1,3 @@
-.detail-item{display:grid;gap:5px;min-width:0}
-.detail-item span{color:#879189;font-size:9px}
-.detail-item strong{overflow-wrap:anywhere;color:#354139;font-size:11px}
-.detail-item span{color:#737373}
-.detail-item strong{color:#000}
+.detail-item { display: grid; align-content: start; gap: 3px; overflow-wrap: anywhere; }
+.detail-item span { font-size: 12px; color: var(--muted); }
+.detail-item strong { font-size: 13px; font-weight: 500; }

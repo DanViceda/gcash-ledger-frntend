@@ -65,14 +65,17 @@ function CustomersPage() {
     finally { setBusy(false) }
   }
 
-  return <main className="customers-page"><header className="customers-heading"><div><PageHeading title="Customers"/><p>Manage your customer records and contact information.</p></div><button className="button button-primary" onClick={() => setAddOpen(true)}><Plus size={18}/>Add Customer</button></header>
+  return <div className="customers-page"><header className="customers-heading"><div><PageHeading title="Customers"/><p>Manage your customer records and contact information.</p></div><button className="button button-primary" onClick={() => setAddOpen(true)}><Plus size={18}/>Add Customer</button></header>
+    <section className="panel table-panel">
+    <div className="customer-toolbar">
     <section className="customer-summary" aria-label="Customer summary">{!loading && !error && <CustomerSummary icon={UsersRound} label="Total customers" value={totalElements} tone="blue"/>}</section>
     <section className="customer-tools">
       <label className="search-field"><Search size={18}/><input value={search} onChange={(e) => { setSearch(e.target.value); setPage(0) }} placeholder="Search customer name or mobile number..." aria-label="Search customers by name or mobile number" /></label>
       {search && <button className="button button-quiet" onClick={() => { setSearch(''); setPage(0) }}>Clear</button>}
     </section>
+    </div>
     {error && <div className="alert alert-error">{error}<button className="text-button" onClick={load}>Retry</button></div>}
-    <section className="panel table-panel">{loading ? <div className="skeleton-list"><Skeleton/><Skeleton/><Skeleton/></div> : customers.length ? <><div className="table-scroll"><table className="data-table customers-table"><thead><tr><th>Customer</th><th>Mobile number</th><th>Customer ID</th><th>Date added</th><th>Action</th></tr></thead><tbody>{customers.map(customer => <tr key={customer.id}><td><div className="customer-name-cell"><span className="customer-avatar">{customerInitials(customer.name) || <UsersRound size={17}/>}</span><strong>{customer.name || 'Unnamed customer'}</strong></div></td><td>{customer.phoneNumber}</td><td className="customer-id">#{customer.id}</td><td>{dateTime(customer.createdAt)}</td><td><button type="button" className="customer-view-button" aria-label={`View ${customer.name || customer.phoneNumber}`} onClick={() => setSelected(customer)}><Eye size={14}/><span>View</span><ChevronRight size={13} aria-hidden="true"/></button></td></tr>)}</tbody></table></div><Pagination page={page} totalPages={totalPages} totalElements={totalElements} onChange={setPage} /></> : <EmptyState icon={UsersRound} title={search ? 'No customers match your search.' : 'No customers yet. Add your first customer to get started.'} />}</section>
+    {loading ? <div className="skeleton-list"><Skeleton/><Skeleton/><Skeleton/></div> : customers.length ? <><div className="table-scroll"><table className="data-table customers-table"><thead><tr><th>Customer</th><th>Mobile number</th><th>Customer ID</th><th>Date added</th><th>Action</th></tr></thead><tbody>{customers.map(customer => <tr key={customer.id}><td><div className="customer-name-cell"><span className="customer-avatar">{customerInitials(customer.name) || <UsersRound size={17}/>}</span><strong>{customer.name || 'Unnamed customer'}</strong></div></td><td>{customer.phoneNumber}</td><td className="customer-id">#{customer.id}</td><td>{dateTime(customer.createdAt)}</td><td><button type="button" className="customer-view-button" aria-label={`View ${customer.name || customer.phoneNumber}`} onClick={() => setSelected(customer)}><Eye size={14}/><span>View</span><ChevronRight size={13} aria-hidden="true"/></button></td></tr>)}</tbody></table></div><Pagination page={page} totalPages={totalPages} totalElements={totalElements} onChange={setPage} /></> : <EmptyState icon={UsersRound} title={search ? 'No customers match your search.' : 'No customers yet. Add your first customer to get started.'} />}</section>
     {selected && <CustomerDetails customer={selected} onClose={() => setSelected(null)} onUpdated={async (updated) => { setSelected(updated); load() }} />}
     {addOpen && <Modal title="Add Customer" onClose={() => { if (!busy) { setAddOpen(false); setError('') } }}>
       <p>Register a new customer to your directory.</p>
@@ -84,7 +87,7 @@ function CustomersPage() {
         <div className="modal-actions"><button type="button" className="button button-secondary" disabled={busy} onClick={() => setAddOpen(false)}>Cancel</button><button className="button button-primary" disabled={busy || !phoneValid}>{busy ? 'Adding…' : 'Add Customer'}</button></div>
       </form>
     </Modal>}
-  </main>
+  </div>
 }
 
 export default CustomersPage

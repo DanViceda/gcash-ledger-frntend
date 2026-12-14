@@ -116,65 +116,6 @@ function LoginPage() {
   return (
     <div className="gcl-auth">
 
-      {/* Left branding panel */}
-      <aside className="gcl-auth__hero">
-
-        <p className="gcl-auth__promo">
-          Keep your cash in,<br />
-          {' '}cash out and load records<br />
-          {' '}in one place.
-        </p>
-
-        {/* Oversized brand-inspired hexagonal shape */}
-        <svg
-          className="gcl-auth__shape"
-          viewBox="0 0 660 870"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <defs>
-            <linearGradient
-              id="gcl-auth-shape-gradient"
-              x1="0%"
-              y1="0%"
-              x2="100%"
-              y2="100%"
-            >
-              <stop
-                offset="0%"
-                stopColor="#FFFFFF"
-                stopOpacity="0.19"
-              />
-
-              <stop
-                offset="100%"
-                stopColor="#FFFFFF"
-                stopOpacity="0.025"
-              />
-            </linearGradient>
-          </defs>
-
-          <path
-            d="M445 315
-               L835 540
-               L835 990
-               L445 1215
-               L55 990
-               L55 540 Z
-               M445 465
-               L185 615
-               L185 915
-               L445 1065
-               L705 915
-               L705 615 Z"
-            fill="url(#gcl-auth-shape-gradient)"
-            fillRule="evenodd"
-          />
-        </svg>
-      </aside>
-
-      {/* Right login panel */}
       <main className="gcl-auth__main">
 
         <section
@@ -185,18 +126,20 @@ function LoginPage() {
           {/* Logo and heading */}
           <header className="gcl-auth__header">
 
-            <img
-              className="gcl-auth__logo"
-              src={`${import.meta.env.BASE_URL}gcashledger-logo.svg`}
-              alt="GCash Ledger"
-              width="100"
-              height="100"
-            />
-
-            <h1 id="gcl-auth-title">Sign In</h1>
+            <div className="login-brand">
+              <img
+                className="gcl-auth__logo"
+                src={`${import.meta.env.BASE_URL}gcashledger-logo.svg`}
+                alt=""
+                width="33"
+                height="33"
+              />
+              GCash Ledger
+            </div>
+            <h1 id="gcl-auth-title">Sign in</h1>
 
             <p>
-              Enter your username and password below to sign in.
+              Enter your administrator username and password.
             </p>
 
           </header>
@@ -313,16 +256,6 @@ function LoginPage() {
               )}
 
             </div>
-
-            {/* Forgot password */}
-            <button
-              type="button"
-              className="gcl-auth__forgot"
-              disabled
-              aria-disabled="true"
-            >
-              Forgot password?
-            </button>
 
             {/* Primary sign-in button */}
             <button

@@ -1,13 +1,13 @@
-@media(max-width:600px){}
-@media(max-width:600px){
+.transaction-reference, .tx-reference, .transaction-listing-table td:nth-child(3) {
+  min-width: 14ch;
+  max-width: 24ch;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
-.dashboard-transactions .compact-table{width:100%;min-width:760px;table-layout:fixed}
-.dashboard-transactions .compact-table th:nth-child(1),.dashboard-transactions .compact-table td:nth-child(1){width:15%}
-.dashboard-transactions .compact-table th:nth-child(2),.dashboard-transactions .compact-table td:nth-child(2){width:25%;text-align:left}
-.dashboard-transactions .compact-table th:nth-child(3),.dashboard-transactions .compact-table td:nth-child(3){width:15%}
-.dashboard-transactions .compact-table th:nth-child(3){text-align:right}
-.dashboard-transactions .compact-table th:nth-child(4),.dashboard-transactions .compact-table td:nth-child(4){width:12%}
-.dashboard-transactions .compact-table th:nth-child(5),.dashboard-transactions .compact-table td:nth-child(5){width:14%;text-align:left}
-.dashboard-transactions .compact-table th:nth-child(6),.dashboard-transactions .compact-table td:nth-child(6){width:19%;text-align:left}
-.dashboard-transactions .compact-table td:nth-child(2){overflow:hidden;text-overflow:ellipsis}
-@media(max-width:600px){.dashboard-transactions .compact-table{min-width:760px}}
+.transaction-reference { font-weight: 500; }
+.transaction-date, .tx-reference { display: block; }
+.transaction-listing-table .table-subline { white-space: nowrap; color: var(--muted); }
+.compact-table :is(th,td):is(:nth-child(4),:nth-child(5)) { text-align: right; }
+.transaction-listing-table :is(th,td) { padding-inline: 10px; }
+.transaction-listing-table :is(th,td):first-child { padding-left: 16px; }
+.transaction-listing-table :is(th,td):last-child { padding-right: 16px; }

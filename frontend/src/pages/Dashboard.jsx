@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, Eye, Layers, TrendingUp, Smartphone, Wallet } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, Eye, Layers, TrendingUp, Smartphone, Wallet, Banknote } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api, errorMessage } from '../services/api'
+import { useAuth } from '../context/AuthContext'
 import { money } from '../utils/format'
 import { manilaDayRange, offsetBusinessDate } from '../utils/businessDate'
 import { useBusinessDateRefresh } from '../hooks/useBusinessDateRefresh'
@@ -50,9 +51,11 @@ function State({ request, children }) {
   return <>{children(request.data)}{request.error && <p className="dash-refresh-note" role="status">Refresh failed. Showing the last loaded data.</p>}</>
 }
 
-function Metric({ icon: Icon, label, value, tone }) {
-  return <div className={'dash-metric ' + tone}>
-    <i><Icon size={18}/></i><span>{label}</span><strong>{value}</strong>
+function Metric({ icon: Icon, label, value, detail, tone }) {
+  return <div className={`kpi ${tone}`}>
+    <span className="kpi-label"><Icon aria-hidden="true"/>{label}</span>
+    <strong>{value}</strong>
+    <small>{detail}</small>
   </div>
 }
 
@@ -81,6 +84,7 @@ function HistoryList({ items, onSelect }) {
 }
 
 export default function DashboardPage() {
+  const { user } = useAuth()
   const [drawer, setDrawer] = useState(null)
   const [refreshKey, triggerRefresh] = useState(0)
   const date = useBusinessDateRefresh(() => triggerRefresh(value => value + 1))
@@ -96,34 +100,46 @@ export default function DashboardPage() {
     setDrawer({ record, trigger })
   }
   return <div className="ledger-dashboard">
-    <header className="dash-heading"><h1>Dashboard</h1>
+    <header className="dash-heading"><h1>Welcome back, {user?.username}</h1>
       <nav className="dash-actions" aria-label="New transaction">{Object.entries(services).map(([type, { label, Icon }]) =>
         <Link key={type} className={'button ' + type} to={'/transactions/new?type=' + type}><Icon size={18}/>{type === 'LOAD' ? 'Sell Load' : label}</Link>)}</nav>
     </header>
-    <div className="dash-columns">
-      <div className="dash-upper">
-        <section className="dash-card dash-earnings"><header><h2>Total Earnings (Last 7 Days)</h2>
-          {week.data && <div className="dash-week"><small>Weekly Total</small><strong>{money(week.data.periods.reduce((sum, row) => sum + BigInt(row.earningsCentavos), 0n))}</strong></div>}
-        </header><State request={week}>{data => <EarningsChart periods={data.periods}/>}</State></section>
-        <section className="dash-summary" aria-label="Financial summary"><State request={summaryView}>{s => <>
-          <Metric icon={Wallet} label="Total Balance" value={money(BigInt(s.cashCentavos) + BigInt(s.gcashCentavos))} tone="balance"/>
-          <Metric icon={Layers} label="Total Transactions" value={s.transactionCountToday} tone="count"/>
-          <Metric icon={TrendingUp} label="Today's Earnings" value={money(s.earningsTodayCentavos)} tone="earnings"/>
+    <section className="dash-summary" aria-label="Financial summary">
+      <State request={summaryView}>{s => <>
+        <Metric tone="balance" icon={Wallet} label="Total balance" value={money(BigInt(s.cashCentavos) + BigInt(s.gcashCentavos))} detail="Cash and GCash combined"/>
+        <Metric tone="count" icon={Layers} label="Today’s transactions" value={s.transactionCountToday} detail="Completed transactions"/>
+        <Metric tone="earnings" icon={TrendingUp} label="Today’s earnings" value={money(s.earningsTodayCentavos)} detail="Service fees earned"/>
+        <div className="kpi accounts">
+          <span className="kpi-label"><Banknote aria-hidden="true"/>Account balances</span>
           <dl className="dash-split">
-            <div><dt>Cash Balance</dt><dd>{money(s.cashCentavos)}</dd></div>
-            <div><dt>GCash Balance</dt><dd>{money(s.gcashCentavos)}</dd></div>
+            <div><dt>Cash</dt><dd>{money(s.cashCentavos)}</dd></div>
+            <div><dt>GCash</dt><dd>{money(s.gcashCentavos)}</dd></div>
           </dl>
-        </>}</State></section>
-      </div>
-      <div className="dash-lower">
-        <section className="dash-card"><header><h2>Today's Transaction History</h2><Link to="/transactions">View all transactions &rarr;</Link></header>
-          <State request={history}>{data => <HistoryList items={data.content} onSelect={openDrawer}/>}</State></section>
-        <section className="dash-card dash-types"><header><h2>Transactions by Type (Today)</h2></header>
-          <State request={summaryView}>{s => <TypeChart rows={Object.entries(services).map(([type, { label }]) => ({
-            type, name: label, count: s.earningsByType.find(row => row.type === type)?.transactionCount,
-          }))}/>}</State></section>
-      </div>
+        </div>
+      </>}</State>
+    </section>
+    <div className="dash-analytics">
+      <section className="dash-card dash-earnings">
+        <header>
+          <div className="dash-week">
+            <h2>Earnings · Last 7 days</h2>
+            {week.data && <strong>{money(week.data.periods.reduce((sum, row) => sum + BigInt(row.earningsCentavos), 0n))}</strong>}
+          </div>
+          <span className="dash-key"><i/>Earnings</span>
+        </header>
+        <State request={week}>{data => <EarningsChart periods={data.periods}/>}</State>
+      </section>
+      <section className="dash-card dash-types">
+        <header><h2>Transactions by type</h2><span>Today</span></header>
+        <State request={summaryView}>{s => <TypeChart total={s.transactionCountToday} rows={Object.entries(services).map(([type, { label }]) => ({
+          type, name: type === 'LOAD' ? 'Sell Load' : label, count: s.earningsByType.find(row => row.type === type)?.transactionCount,
+        }))}/>}</State>
+      </section>
     </div>
+    <section className="dash-card dash-history">
+      <header><h2>Today’s transaction history</h2><Link className="button button-small" to="/transactions">View all transactions <ChevronRight size={14}/></Link></header>
+      <State request={history}>{data => <HistoryList items={data.content} onSelect={openDrawer}/>}</State>
+    </section>
     {!summaryMatchesDate && <div className="dash-rollover-notice" role={summary.error ? 'alert' : 'status'}>
       {summary.error ? `Could not load dashboard figures for ${date}. Previous-day figures are hidden.` : `Updating dashboard figures for ${date}…`}
       {summary.error && <button className="text-button" onClick={refreshDashboard}>Retry</button>}
